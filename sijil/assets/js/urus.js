@@ -2,25 +2,26 @@
 (function () {
   'use strict';
   var A = window.Asas, J = window.Sijil, $ = A.$, esc = A.esc, app = $('#app');
-  var TAB = { jana: 'Jana sijil', muatnaik: 'Muat naik sijil', senarai: 'Senarai', template: 'Template', pelulus: 'Pelulus', password: 'Password' };
+  var TAB = { sheet: 'Dari Google Sheet', jana: 'Jana sijil', muatnaik: 'Muat naik sijil', senarai: 'Senarai', template: 'Template', pelulus: 'Pelulus', password: 'Password' };
   var TAJUK = {
+    sheet: ['Hantar untuk kelulusan', 'Senarai terus daripada Google Sheet nombor sijil. Status di sini dan di Sheet sentiasa sama.'],
     jana: ['Jana sijil', 'Pilih lencana, masukkan nama, kad pengenalan dan no. sijil, kemudian hantar untuk kelulusan.'], muatnaik: ['Muat naik sijil', 'Untuk sijil yang dikeluarkan pihak Pengakap. Terus masuk ke rekod murid tanpa kelulusan.'], senarai: ['Senarai sijil', 'Semua sijil dan status kelulusannya.'],
     template: ['Template sijil', 'Sediakan sekali sahaja. Selepas itu sijil dijana dengan data murid sahaja.'], pelulus: ['Pelulus', 'Sijil diluluskan oleh Pemimpin Unit dahulu, kemudian Guru Besar.'],
     password: ['Password', 'Tukar kod admin dan God Master.']
   };
-  var PERLU_VERSI = 3;
+  var PERLU_VERSI = 3, VERSI_TERKINI = 5;   // bawah PERLU_VERSI: borang ditutup; bawah VERSI_TERKINI: peringatan sahaja
   var STATUS = { 'MENUNGGU PEMIMPIN UNIT': 'Menunggu Pemimpin Unit', 'MENUNGGU GURU BESAR': 'Menunggu Guru Besar', SIAP: 'Siap', DITOLAK: 'Ditolak', BATAL: 'Dibatalkan' };
   var PERANAN = { COORDINATOR: 'Pemimpin Unit', PRINCIPAL: 'Guru Besar' };
   var kod = A.ambil('pg_kod'), D = null, tab = 'jana', mesej = '', sibuk = '', teksDrive = '';
   var G = { lencana: '', tarikh: hariIni(), cara: 'tampal', teks: '', baris: [] };   // borang jana
-  var F = { status: '', lencana: '', q: '' }, E = null, KOD = null, giliran = 0;     // tapisan, penyunting template, kod pelulus
+  var F = { status: '', lencana: '', q: '' }, H = { baris: null, tapis: '', pilih: {}, murid: {}, ic: {} }, E = null, KOD = null, giliran = 0;     // tapisan, penyunting template, kod pelulus
 
   function hariIni() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function post(b) { return A.API.post(Object.assign({ kod: kod }, b)); }
   function lencana(id) { return D.lencana.filter(function (l) { return l.id === id; })[0]; }
   function salah(e) { sibuk = ''; if (/Kod admin/.test(e.message)) { kod = ''; A.simpan('pg_kod'); D = null; } mesej = A.notis('salah', e.message); render(); window.scrollTo(0, 0); }
   function ambilImej(id) { return post({ action: 'templateImej', id: id }); }
-  function muat() { return post({ action: 'urusData' }).then(function (d) { D = d; sibuk = ''; if (!G.lencana) { var l = d.lencana.filter(function (x) { return x.template; })[0]; G.lencana = l ? l.id : ''; } render(); drive(); }); }
+  function muat() { return post({ action: 'urusData' }).then(function (d) { D = d; sibuk = ''; if (!G.lencana) { var l = d.lencana.filter(function (x) { return x.template; })[0]; G.lencana = l ? l.id : ''; } if (d.sheet && !muat.sudah) tab = 'sheet'; muat.sudah = true; render(); drive(); if (tab === 'sheet') muatSheet(); }); }
   var drive = J.keDrive({
     senarai: function () { return D ? D.sijil.filter(function (s) { return s.status === 'SIAP' && !s.drive; }) : []; }, template: function () { return D.template; }, cap: function () { return D.cap; }, ambil: ambilImej,
     hantar: function (t, pdf) { return post({ action: 'sijilFail', t: t, pdf: pdf }).then(function () { D.sijil.forEach(function (s) { if (s.t === t) s.drive = true; }); }); },
@@ -30,6 +31,50 @@
   function pratonton(s, idTemplate, oleh, teksTera) {
     var d = A.dialog('<p class="nota" role="status"></p><canvas class="kanvas"></canvas><div class="tindakan"><button type="button" class="btn btn-hijau" data-tutup>Tutup</button></div>', true);
     Promise.all([J.template(idTemplate, ambilImej), J.siap()]).then(function (r) { var k = $('canvas', d); J.lukis(k, r[0], D.template[idTemplate].susun, s, oleh, 1600); if (teksTera) J.tera(k, teksTera); }).catch(function (e) { $('.nota', d).textContent = e.message; });
+  }
+
+  // ---------- DARI GOOGLE SHEET ----------
+  var STATUS_SHEET = { sedia: 'Sedia dihantar', perlu: 'Perlu dilengkapkan', pemimpin: 'Menunggu Pemimpin Unit', guru: 'Menunggu Guru Besar', siap: 'Siap', tolak: 'Ditolak', manual: 'Sudah dikeluarkan', batal: 'Dibatalkan' };
+  var WARNA_SHEET = { sedia: 'semua', perlu: 'coordinator', pemimpin: 'coordinator', guru: 'principal', siap: 'siap', tolak: 'ditolak', manual: 'batal', batal: 'batal' };
+  function kunciSheet(x) { return x.tab + '|' + x.r + '|' + x.no; }
+  function bolehHantar(x) {   // yang kurang boleh dilengkapkan di sini: nama daripada calon, kad pengenalan
+    var k = kunciSheet(x); if (/^(pemimpin|guru|siap)$/.test(x.jenis)) return false;
+    return !x.masalah || (x.calon ? H.murid[k] != null : true) && (/kad pengenalan/i.test(x.masalah) || x.calon ? !!(x.ic && !/12 digit/.test(x.masalah)) || icSah(H.ic[k] || '') : false);
+  }
+  function muatSheet() {
+    return post({ action: 'sheetData' }).then(terimaSheet).catch(function (e) { if (tab === 'sheet') salah(e); });
+  }
+  function terimaSheet(r) { H.baris = r.baris; H.awam = r.awam; H.pilih = {}; H.murid = {}; H.ic = {}; if (tab === 'sheet') render(); }
+  function pilihanSheet() { return (H.baris || []).filter(function (x) { return H.pilih[kunciSheet(x)] && bolehHantar(x); }); }
+  function viewSheet() {
+    var buka = '<p><a class="btn btn-teks" target="_blank" rel="noopener" href="' + esc(D.sheet) + '">Buka Google Sheet</a></p>';
+    if (!H.baris) return '<p class="kosong">Membaca Google Sheet…</p>' + buka;
+    var kira = {}; H.baris.forEach(function (x) { kira[x.jenis] = (kira[x.jenis] || 0) + 1; });
+    var l = H.baris.filter(function (x) { return H.tapis ? x.jenis === H.tapis : x.jenis !== 'manual' && x.jenis !== 'batal'; }), sedia = kira.sedia || 0;
+    return (H.awam ? A.notis('amaran', 'Google Sheet ini boleh dibuka sesiapa yang ada pautan. Tukar kepada Restricted sebelum mengisi kad pengenalan di dalamnya.') : '') +
+      '<div class="jubin jubin-sheet">' + ['sedia', 'perlu', 'pemimpin', 'guru', 'siap', 'tolak', 'manual'].map(function (k) { return '<button type="button" data-sheet="' + k + '" data-warna="' + WARNA_SHEET[k] + '" aria-pressed="' + (H.tapis === k) + '"><b>' + (kira[k] || 0) + '</b><span>' + STATUS_SHEET[k] + '</span></button>'; }).join('') + '</div>' +
+      '<section class="panel">' + (sedia ? '<button type="button" class="btn btn-garis btn-kecil" data-pilih-sedia>Pilih semua yang sedia</button>' : '') +
+      (l.length ? '<div class="jadual-bekas"><table class="jadual"><thead><tr><th></th><th>Nama</th><th>Lencana</th><th>No. sijil</th><th>Status</th></tr></thead><tbody>' + l.map(barisSheet).join('') + '</tbody></table></div>' : '<p class="kosong">Tiada murid dalam senarai ini.</p>') +
+      '<div class="bar-tindakan"><button type="button" class="btn btn-emas btn-besar" data-hantar-sheet></button></div></section>' + buka;
+  }
+  function barisSheet(x) {
+    var i = H.baris.indexOf(x), k = kunciSheet(x), beku = /^(pemimpin|guru|siap)$/.test(x.jenis);
+    var calon = !beku && x.calon && x.calon.length ? '<select data-s-calon="' + i + '" aria-label="Pilih murid…"><option value="">Pilih murid…</option>' + x.calon.map(function (c, j) { return '<option data-asal value="' + j + '"' + (H.murid[k] === j ? ' selected' : '') + '>' + esc(c.nama + ' · ' + c.kelas) + '</option>'; }).join('') + '</select>' : '';
+    var ic = !beku && (x.calon ? x.calon.length && !x.ic : /kad pengenalan/i.test(x.masalah)) ? '<input data-s-ic="' + i + '" value="' + esc(H.ic[k] || '') + '" placeholder="Kad pengenalan" aria-label="Kad pengenalan" autocomplete="off" spellcheck="false">' : '';
+    return '<tr data-s="' + i + '"><td>' + (beku ? '' : '<input type="checkbox" data-s-pilih="' + i + '" aria-label="Pilih"' + (H.pilih[k] && bolehHantar(x) ? ' checked' : '') + (bolehHantar(x) ? '' : ' disabled') + '>') + '</td><td data-l="Nama"><strong data-asal>' + esc(x.nama) + '</strong><small data-asal>' + esc(x.kelas) + '</small>' + calon + ic + '</td><td data-l="Lencana" data-asal>' + esc(x.lencana) + '</td><td data-l="No. sijil" data-asal>' + esc(x.no) + '</td><td data-l="Status"><span class="status status-' + WARNA_SHEET[x.jenis] + '">' + STATUS_SHEET[x.jenis] + '</span>' +
+      (x.jenis === 'tolak' || x.jenis === 'batal' ? '<small data-asal>' + esc(x.teks.replace(/^[^·]*· /, '')) + '</small>' : '') + (!beku && x.masalah ? '<em>' + (x.calon && x.calon.length ? 'Nama ini tidak pasti. Pilih murid yang betul.' : esc(x.masalah)) + '</em>' : '') + '</td></tr>';
+  }
+  /** Tanda semak dan butang sahaja, supaya medan yang sedang ditaip tidak hilang. */
+  function kemasSheet() {
+    (H.baris || []).forEach(function (x, i) { var c = $('[data-s-pilih="' + i + '"]'); if (c) { c.disabled = !bolehHantar(x); c.checked = !c.disabled && !!H.pilih[kunciSheet(x)]; } });
+    var b = $('[data-hantar-sheet]'), n = pilihanSheet().length; if (b) { b.disabled = !n || sibuk === 'sheet'; b.textContent = sibuk === 'sheet' ? 'Menghantar…' : n ? 'Hantar ' + n + ' sijil untuk kelulusan' : 'Pilih murid untuk dihantar'; }
+  }
+  function hantarSheet() {
+    var l = pilihanSheet().slice(0, 100); if (!l.length) return; sibuk = 'sheet'; kemasSheet();
+    post({ action: 'sheetHantar', pilih: l.map(function (x) { var k = kunciSheet(x), c = x.calon && x.calon[H.murid[k]]; return { tab: x.tab, r: x.r, no: x.no, nama: x.nama, murid: c || null, ic: H.ic[k] || '' }; }) }).then(function (r) {
+      sibuk = ''; mesej = A.notis(r.bil ? 'baik' : 'salah', r.mesej); H.tapis = ''; terimaSheet(r); window.scrollTo(0, 0);
+      return post({ action: 'urusData' }).then(function (d) { D = d; });
+    }).catch(salah);
   }
 
   // ---------- JANA ----------
@@ -263,15 +308,18 @@
     A.akaun(!!D);
     if (!D) { app.innerHTML = mesej + (kod && sibuk !== 'gagal' && !mesej ? '<p class="kosong">Memuatkan…</p>' : '<form id="f-masuk" class="kad sempit masuk"><h1>Pengurusan Sijil</h1><p class="nota">Untuk pentadbir sijil pengakap sahaja.</p><input type="text" name="username" value="admin" autocomplete="username" hidden><label for="kod">Kod admin</label><input id="kod" type="password" autocomplete="current-password" required><button class="btn btn-hijau btn-besar" type="submit">Masuk</button><button type="button" class="btn btn-teks" data-lupa>Lupa kod admin</button></form>'); mesej = ''; return; }
     var tolak = D.sijil.filter(function (s) { return s.status === 'DITOLAK'; }).length;
-    app.innerHTML = '<div class="rangka"><nav class="tab" aria-label="Menu utama"><div>' + Object.keys(TAB).map(function (t) { return '<button type="button" data-tab="' + t + '"' + (t === tab ? ' aria-current="page"' : '') + '>' + A.ikon(t) + '<span>' + TAB[t] + '</span>' + (t === 'senarai' && tolak ? '<b class="lencana-kira" title="Ditolak">' + tolak + '</b>' : '') + '</button>'; }).join('') + '</div></nav><div class="isi">' +
-      (E ? '' : '<header class="tajuk-laman"><h1>' + TAJUK[tab][0] + '</h1><p>' + TAJUK[tab][1] + '</p></header>') + (lapuk() ? '<div class="notis notis-amaran" role="alert"><strong>Kod sistem perlu dikemas kini.</strong><br><span>Buka Google Sheet, tekan menu Sijil Pengakap › Kemas kini kod, kemudian muat semula halaman ini.</span></div>' : '') + mesej + '<p id="drive" class="notis notis-baik" role="status"' + (teksDrive ? '' : ' hidden') + '>' + esc(teksDrive) + '</p>' + { jana: viewJana, muatnaik: viewMuatNaik, senarai: viewSenarai, template: viewTemplate, pelulus: viewPelulus, password: viewPassword }[tab]() + '</div></div>';
-    mesej = ''; if (E) bukaSusun();
+    app.innerHTML = '<div class="rangka"><nav class="tab" aria-label="Menu utama"><div>' + Object.keys(TAB).filter(function (t) { return t !== 'sheet' || D.sheet; }).map(function (t) { return '<button type="button" data-tab="' + t + '"' + (t === tab ? ' aria-current="page"' : '') + '>' + A.ikon(t) + '<span>' + TAB[t] + '</span>' + (t === 'senarai' && tolak ? '<b class="lencana-kira" title="Ditolak">' + tolak + '</b>' : '') + '</button>'; }).join('') + '</div></nav><div class="isi">' +
+      (E ? '' : '<header class="tajuk-laman"><h1>' + TAJUK[tab][0] + '</h1><p>' + TAJUK[tab][1] + '</p></header>') + (!(D.versi >= VERSI_TERKINI) ? '<div class="notis notis-amaran" role="alert"><strong>Kod sistem perlu dikemas kini.</strong><br><span>Buka Google Sheet, tekan menu Sijil Pengakap › Kemas kini kod, kemudian muat semula halaman ini.</span></div>' : '') + mesej + '<p id="drive" class="notis notis-baik" role="status"' + (teksDrive ? '' : ' hidden') + '>' + esc(teksDrive) + '</p>' + { sheet: viewSheet, jana: viewJana, muatnaik: viewMuatNaik, senarai: viewSenarai, template: viewTemplate, pelulus: viewPelulus, password: viewPassword }[tab]() + '</div></div>';
+    mesej = ''; if (E) bukaSusun(); if (tab === 'sheet') kemasSheet();
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b || b.type === 'submit') return; var v = function (n) { return b.getAttribute('data-' + n); }, x;
-    if ((x = v('tab'))) { if (!bolehTinggal()) return; E = null; KOD = null; tab = x; if (x === 'jana') semak(); render(); window.scrollTo(0, 0); }
+    if ((x = v('tab'))) { if (!bolehTinggal()) return; E = null; KOD = null; tab = x; if (x === 'jana') semak(); render(); window.scrollTo(0, 0); if (x === 'sheet') muatSheet(); }
     else if (b.hasAttribute('data-keluar')) { if (!bolehTinggal()) return; kod = ''; A.simpan('pg_kod'); D = E = KOD = null; G.baris = []; render(); }
     else if (b.hasAttribute('data-segar')) { if (!bolehTinggal()) return; E = null; b.disabled = true; muat().catch(salah); }
+    else if ((x = v('sheet'))) { H.tapis = H.tapis === x ? '' : x; render(); }
+    else if (b.hasAttribute('data-pilih-sedia')) { H.baris.forEach(function (r) { if (r.jenis === 'sedia') H.pilih[kunciSheet(r)] = true; }); kemasSheet(); }
+    else if (b.hasAttribute('data-hantar-sheet')) hantarSheet();
     else if ((x = v('cara'))) { var t = $('#g-teks'); if (t) G.teks = t.value; G.cara = x; render(); }
     else if (b.hasAttribute('data-kosong')) { G.baris = []; render(); }
     else if ((x = v('buang')) != null) { G.baris.splice(+x, 1); semak(); render(); }
@@ -290,7 +338,9 @@
   });
   document.addEventListener('change', function (e) {
     var t = e.target, v = function (n) { return t.getAttribute && t.getAttribute('data-' + n); }, x;
-    if (t.id === 'g-lencana') { G.lencana = t.value; G.baris.forEach(function (r) { r.ulang = false; }); semak(); render(); semakMuat(); }
+    if ((x = v('s-pilih')) != null) { H.pilih[kunciSheet(H.baris[+x])] = t.checked; kemasSheet(); }
+    else if ((x = v('s-calon')) != null) { var ks = kunciSheet(H.baris[+x]); if (t.value === '') delete H.murid[ks]; else H.murid[ks] = +t.value; H.pilih[ks] = true; var ci = $('[data-s-ic="' + x + '"]'), lama = t.value !== '' && icLama(H.baris[+x].calon[+t.value]); if (ci && !ci.value && lama) { ci.value = J.ic(lama); H.ic[ks] = lama; } kemasSheet(); }
+    else if (t.id === 'g-lencana') { G.lencana = t.value; G.baris.forEach(function (r) { r.ulang = false; }); semak(); render(); semakMuat(); }
     else if (t.id === 'g-tarikh') { G.tarikh = t.value; G.baris.forEach(function (r, i) { var d = $('[data-tarikh="' + i + '"]'); if (d && !r.tarikh) d.value = G.tarikh; }); }
     else if (t.id === 'f-lencana') { F.lencana = t.value; render(); }
     else if (t.id === 'e-fail' && t.files[0]) failBaru(t.files[0]);
@@ -303,7 +353,10 @@
     else if ((x = v('tarikh')) != null) G.baris[+x].tarikh = t.value;
     else if ((x = v('ulang')) != null) { G.baris[+x].ulang = t.checked; semak(); kemasBaris(); }
   });
-  document.addEventListener('input', function (e) { if (e.target.id === 'l-nama') luarKelas(); });
+  document.addEventListener('input', function (e) {
+    var x = e.target.getAttribute('data-s-ic'); if (e.target.id === 'l-nama') luarKelas();
+    if (x != null) { var k = kunciSheet(H.baris[+x]); H.ic[k] = e.target.value; H.pilih[k] = true; kemasSheet(); }
+  });
   document.addEventListener('input', function (e) { var t = e.target, n = t.getAttribute && t.getAttribute('data-no'); if (t.id === 'f-q') { F.q = t.value; clearTimeout(giliran); giliran = setTimeout(function () { var el = $('#senarai'); if (el) el.innerHTML = jadualSenarai(tapis()); }, 120); } else if (t.id === 'g-teks') G.teks = t.value; else if (n != null) G.baris[+n].no = t.value; else if (t.getAttribute && t.getAttribute('data-ic') != null) G.baris[+t.getAttribute('data-ic')].ic = t.value; else if (t.getAttribute && t.getAttribute('data-butir') != null) G.baris[+t.getAttribute('data-butir')].butir = t.value; });
   document.addEventListener('submit', function (e) {
     var f = e.target; if (f.closest('dialog')) return; e.preventDefault();

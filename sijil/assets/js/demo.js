@@ -11,6 +11,13 @@
     l.push(['MUHAMMAD AFIQ ZULKARNAIN BIN MUHAMMAD HAFIZUDDIN REKAAN', '5 CONTOH'], ['SITI SENAMA BINTI REKAAN', '3 CONTOH'], ['SITI SENAMA BINTI REKAAN', '5 CONTOH']);
     return l;
   }
+  /** Sheet nombor sijil Sir (rekaan): satu tab setiap lencana. */
+  function senarai() {
+    var k = ['NO', 'NAMA', 'KAD PENGENALAN', 'TARIKH LULUS', 'NO SIJIL'], h = ['KELUAR SIJIL', 'HANTAR', 'STATUS'], b = function (i, n, no, ic, l, luar) { return [i, n, ic === false ? '' : icRekaan(n), '15 JANUARI 2026', no].concat(l || [], [luar ? '/' : '', false, '']); };
+    return { KELULUSAN: [['HANTAR UNTUK KELULUSAN', ''], ['', ''], ['Hantar semua yang sedia', false], ['Keputusan terakhir', '']],
+      LA: [k.concat(h), b(1, 'DANISH BIN SAMPEL', 'S-001', false, null, true), b(2, 'IRFAN BIN SAMPEL', 'S-002'), b(3, 'UMAIRAH BINTI SAMPEL', 'S-003'), b(4, 'IRFAN BIN CUBAN', 'S-004', false), b(5, 'LUQMAN BIN CONTOH', 'S-005', false), [6, '', '', '', 'S-006', '', false, '']],
+      LK: [k.concat('LENCANA', h), b(1, 'DANISH BIN SAMPEL', 'K-001', true, 'KOLEKSI HOBI'), b(2, 'SOFEA BINTI SAMPEL', 'K-002', true, 'PELUKIS')] };
+  }
   function db(mod, kerja) {
     return new Promise(function (ok, gagal) {
       var r = indexedDB.open('pengakap-contoh', 1);
@@ -28,7 +35,7 @@
     return k.toDataURL('image/jpeg', 0.85).split(',')[1];
   }
   function baru() {
-    var g = window.GasTiruan.cipta({ props: { ADMIN_ID: 'utama', MASTER_ID: 'master', KOD_ADMIN: 'contoh-admin', GOD_MASTER: 'contoh-god' }, helai: { utama: {}, master: { 'SEMUA MURID': murid() } } });
+    var g = window.GasTiruan.cipta({ props: { ADMIN_ID: 'utama', MASTER_ID: 'master', KOD_ADMIN: 'contoh-admin', GOD_MASTER: 'contoh-god' }, helai: { utama: { TETAPAN: [['PERKARA', 'NILAI'], ['SENARAI SIJIL', 'senarai']] }, senarai: senarai(), master: { 'SEMUA MURID': murid() } } });
     S = g.keadaan;
     return g;
   }

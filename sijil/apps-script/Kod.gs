@@ -4,9 +4,10 @@
  *
  * Repo AWAM: password, ID Sheet, emel, nama sebenar dan template JANGAN ditulis di sini.
  * Script Properties: ADMIN_ID, MASTER_ID, KOD_ADMIN, GOD_MASTER, EMEL_ADMIN, FOLDER, LULUS_<peranan>, NAMA_<peranan>,
- *   EMEL_<peranan>, NOTIS_<peranan>, CAP_<id>, KOD_ISI*.
+ *   EMEL_<peranan>, NOTIS_<peranan>, CAP_<id>, EMEL_PADA, PENCETUS, KOD_ISI*.
+ * Tab TETAPAN (Sheet data, peribadi): SENARAI SIJIL = pautan Sheet nombor sijil Sir (bahagian 8B).
  *
- * Kandungan: 1 Pembantu · 2 Bacaan · 3 Padanan nama · 4 Web · 5 Awam · 6 Template · 7 Jana & urus · 8 Pelulus · 9 Drive · 10 Emel · 11 Pasang · 12 Kemas kini kod
+ * Kandungan: 1 Pembantu · 2 Bacaan · 3 Padanan nama · 4 Web · 5 Awam · 6 Template · 7 Jana & urus · 8 Pelulus · 8B Sheet nombor sijil · 9 Drive · 10 Emel · 11 Pasang · 12 Kemas kini kod
  */
 
 // ===== 1. PEMBANTU =====
@@ -20,6 +21,7 @@ const LAJUR = {
   TEMPLATE: ['ID', 'ID LENCANA', 'FAIL', 'LEBAR', 'TINGGI', 'SUSUN', 'DICIPTA'],
   SIJIL: ['TOKEN', 'NO SIJIL', 'ID LENCANA', 'UNIT', 'LENCANA', 'TEMPLATE', 'NAMA', 'KELAS', 'TARIKH', 'STATUS',
     'PEMIMPIN UNIT PADA', 'GURU BESAR PADA', 'SEBAB', 'DICIPTA', 'KEPANDAIAN', 'KAD PENGENALAN', 'FAIL DRIVE'],
+  TETAPAN: ['PERKARA', 'NILAI'],
   LOG: ['MASA', 'SIAPA', 'TINDAKAN', 'BUTIRAN']
 };
 // CARA: kosong = dijana daripada template; LUAR = dikeluarkan pihak Pengakap, PDF/gambar dimuat naik oleh Sir (tanpa kelulusan)
@@ -29,7 +31,7 @@ const LENCANA_ASAL = [].concat(
   [['PKK', 'Lencana Keris Gangsa', 'LUAR'], ['PKK', 'Lencana Keris Perak', 'LUAR'], ['PKK', 'Lencana Keris Emas', 'LUAR'], ['PKK', 'Rambu Pengakap', 'LUAR']],
   ['Keahlian', 'Wajib', 'Kepandaian (Kegemaran)', 'Kepandaian (Pengetahuan)', 'Kepandaian (Perkhidmatan)', 'Kemajuan (Maju)', 'Kemajuan (Usaha)', 'Kemajuan (Jaya)'].map(n => ['PM', 'Lencana ' + n, '']));
 const HAD_JANA = 100;
-const VERSI = 4;   // WAJIB dinaikkan setiap kali fail ini diubah; naikkan PERLU_VERSI (urus.js) juga bila web memerlukan kod baharu
+const VERSI = 5;   // WAJIB dinaikkan setiap kali fail ini diubah; naikkan PERLU_VERSI (urus.js) juga bila web memerlukan kod baharu
 const ASAS_MIN = 4;   // kod asas paling lama yang boleh menjalankan fail ini (lihat bahagian 12)
 
 function prop_(k) { return String(PropertiesService.getScriptProperties().getProperty(k) || '').trim(); }
@@ -171,20 +173,23 @@ function skor_(taip, nama) {
   });
   return berat ? jum / berat : 0;
 }
-/** [nama] → [{jenis: 'tepat'|'pilih'|'tiada', murid, calon}]. Hanya nama penuh yang sama dan unik diterima terus; selainnya Sir pilih. */
 function padan_(b) {
-  const M = murid_(true).map(m => ({ nama: m.nama, kelas: m.kelas, tok: tokenNama_(m.nama) }));
-  const ikut = {}; M.forEach(m => { const k = m.tok.join(' '); (ikut[k] = ikut[k] || []).push(m); });
-  const keluar = m => ({ nama: m.nama, kelas: m.kelas });
   const l = (Array.isArray(b.nama) ? b.nama : []).slice(0, HAD_JANA + 1);
   if (l.length > HAD_JANA) throw ralat_('Paling banyak ' + HAD_JANA + ' murid sekali jana.');
-  return { ok: true, hasil: l.map(n => {
+  return { ok: true, hasil: padanNama_(l, murid_(true)) };
+}
+/** [nama] → [{jenis: 'tepat'|'pilih'|'tiada', murid, calon}]. Hanya nama penuh yang sama dan unik diterima terus; selainnya Sir pilih. */
+function padanNama_(l, murid) {
+  const M = murid.map(m => ({ nama: m.nama, kelas: m.kelas, tok: tokenNama_(m.nama) }));
+  const ikut = {}; M.forEach(m => { const k = m.tok.join(' '); (ikut[k] = ikut[k] || []).push(m); });
+  const keluar = m => ({ nama: m.nama, kelas: m.kelas });
+  return l.map(n => {
     const tt = tokenNama_(n), sama = tt.length ? ikut[tt.join(' ')] || [] : [];
     if (sama.length === 1) return { jenis: 'tepat', murid: keluar(sama[0]) };
     if (sama.length > 1) return { jenis: 'pilih', calon: sama.map(keluar) };
     const c = tt.length ? M.map(m => ({ m: m, s: skor_(tt, m.tok) })).filter(x => x.s >= 0.55).sort((x, y) => y.s - x.s).slice(0, 6) : [];
     return c.length ? { jenis: 'pilih', calon: c.map(x => keluar(x.m)) } : { jenis: 'tiada', calon: [] };
-  }) };
+  });
 }
 
 // ===== 4. WEB =====
@@ -198,19 +203,22 @@ function jawab_(kerja) {
 function doGet(e) {
   const baharu = pintu_('doGet'); if (baharu) return baharu(e);
   const p = (e && e.parameter) || {};
+  if (p.action === 'kemasKini') return json_(kemasKiniTerus_());
   return jawab_(() => p.action === 'cari' ? cari_(p.q) : p.action === 'sijil' ? sijilAwam_(p.s) : { ok: true, nama: 'Sijil Pengakap · Sekolah Tinta', versi: VERSI });
 }
-const LALUAN_ADMIN = { urusData: () => urusData_(), padan: padan_, jana: jana_, betulkan: betulkan_, batal: batal_, muatNaik: muatNaik_, templateSimpan: templateSimpan_, pelulusKod: pelulusKod_, pelulusEmel: pelulusEmel_ };
+const LALUAN_ADMIN = { urusData: () => urusData_(), padan: padan_, jana: jana_, betulkan: betulkan_, batal: batal_, muatNaik: muatNaik_, templateSimpan: templateSimpan_, pelulusKod: pelulusKod_, pelulusEmel: pelulusEmel_, sheetData: sheetData_, sheetHantar: sheetHantar_ };
 const LALUAN = { lulusMasuk: lulusMasuk_, lulusAktif: lulusAktif_, lulusData: lulusData_, lulusTtd: lulusTtd_, lulusPutus: lulusPutus_, templateImej: templateImej_, sijilFail: sijilFail_, tukarRahsia: tukarRahsia_, pdf: pdfAwam_ };
+const UBAH_STATUS = ['jana', 'betulkan', 'batal', 'lulusPutus'];   // STATUS dalam Sheet nombor sijil dikemas kini selepas ini
 function doPost(e) {
   const baharu = pintu_('doPost'); if (baharu) return baharu(e);
   return jawab_(() => {
     let b;
     try { b = JSON.parse(e.postData.contents); } catch (x) { throw ralat_('Permintaan tidak sah.'); }
     const ada = o => Object.prototype.hasOwnProperty.call(o, b.action);
-    if (ada(LALUAN_ADMIN)) { semakAdmin_(b); return LALUAN_ADMIN[b.action](b); }
-    if (ada(LALUAN)) return LALUAN[b.action](b);
-    throw ralat_('Tindakan tidak dikenali.');
+    if (ada(LALUAN_ADMIN)) semakAdmin_(b); else if (!ada(LALUAN)) throw ralat_('Tindakan tidak dikenali.');
+    const h = (ada(LALUAN_ADMIN) ? LALUAN_ADMIN : LALUAN)[b.action](b);
+    if (UBAH_STATUS.indexOf(b.action) >= 0 && h.ok) segerakDiam_();
+    return h;
   });
 }
 function semakAdmin_(b) {
@@ -339,7 +347,7 @@ function urusData_() {
   Object.keys(PELULUS).forEach(p => { const o = bacaPelulus_(p); pl[p] = { nama: prop_('NAMA_' + p), ttd: o.ttd || '', aktif: !!o.hash, kod: !!o.kod && Date.now() < o.tamat, emel: prop_('EMEL_' + p) }; });
   return { ok: true, versi: VERSI, lencana: bacaLencana_().map(l => ({ id: l.id, unit: l.unit, nama: l.nama, template: T[l.template] ? l.template : '', butir: perluButir_(l, T), luar: l.luar })),
     template: templateUntuk_(semua.concat(bacaLencana_())), sijil: semua.map(s => Object.assign(keluar_(s), { status: s.status, sebab: s.sebab, drive: !!s.fail })),
-    cap: cap_(semua), pelulus: pl, murid: murid, ralatMurid: ralatMurid, folder: prop_('FOLDER') ? 'https://drive.google.com/drive/folders/' + prop_('FOLDER') : '' };
+    cap: cap_(semua), pelulus: pl, murid: murid, ralatMurid: ralatMurid, sheet: pautanSenarai_(), folder: prop_('FOLDER') ? 'https://drive.google.com/drive/folders/' + prop_('FOLDER') : '' };
 }
 function tarikhSah_(t) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(t || '')), d = m && new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
@@ -358,7 +366,7 @@ function semakBaris_(x, lid, semua, M, kecuali, perlu, tanpaNo) {
   if (!x.ulang && aktif.some(s => kunci(s) === kunci(x) && (s.butir || '') === x.butir)) return { jenis: 'ulang', mesej: 'Murid ini sudah ada sijil lencana ini.' };
   return null;
 }
-function petaMurid_() { const M = {}; murid_(true).forEach(m => { M[m.nama + '|' + m.kelas] = 1; M['#' + m.nama] = (M['#' + m.nama] || 0) + 1; }); return M; }
+function petaMurid_(segar) { const M = {}; murid_(segar !== false).forEach(m => { M[m.nama + '|' + m.kelas] = 1; M['#' + m.nama] = (M['#' + m.nama] || 0) + 1; }); return M; }
 function barisMasuk_(x) { return { nama: bersih_(x && x.nama), kelas: bersih_(x && x.kelas), no: bersih_(x && x.no), ulang: !!(x && x.ulang), butir: teks_(x && x.butir, 60).toUpperCase(), ic: icBersih_(x && x.ic), tarikh: String((x && x.tarikh) || '') }; }
 /** MyKad/MyKid: 12 digit tanpa sengkang. Pasport: huruf dan nombor. */
 function icBersih_(s) { return bersih_(s).replace(/[\s\-]/g, ''); }
@@ -570,6 +578,166 @@ function lulusPutus_(b) {
   return { ok: true, bil: bil, mesej: bil + ' sijil ' + (!lulus ? 'ditolak. Sir Akmal akan membetulkannya.' : p === 'PRINCIPAL' ? 'diluluskan dan terus masuk ke rekod murid.' : 'diluluskan. Kini menunggu Guru Besar.') };
 }
 
+// ===== 8B. SHEET NOMBOR SIJIL ("NO SIJIL PENGAKAP"): sumber senarai Sir =====
+// Satu tab = satu lencana (LA, WB) atau lencana ikut lajur LENCANA (LK); nama tab yang ada "PM" = Pengakap Muda. Lajur dicari ikut tajuk.
+// Sir isi baris, tanda HANTAR → sijil dijana dan menunggu Pemimpin Unit → STATUS ditulis balik di sini. Lajur lain tidak disentuh.
+// Tanda kekal selagi ada yang belum lengkap; sebaik sahaja dilengkapkan, ia terus dihantar.
+const TAB_PANEL = 'KELULUSAN', LENCANA_TAB = { LA: 'KEAHLIAN', WB: 'PENUNGGANG BASIKAL' };
+const LAJUR_SHEET = { nama: /^NAMA/, no: /^(NO|NOMBOR)\b.*SIJIL/, tarikh: /^TARIKH/, ic: /^((NO|NOMBOR)\b\.? ?)?(KAD PENGENALAN|IC\b|K\/?P\b|MY ?KID|MY ?KAD)/, lencana: /^(LENCANA|KEPANDAIAN)/, keluar: /^KELUAR/, hantar: /^HANTAR/, status: /^STATUS/ };
+const KIRA_SHEET = [['sedia', 'Sedia dihantar'], ['perlu', 'Perlu dilengkapkan'], ['pemimpin', 'Menunggu Pemimpin Unit'], ['guru', 'Menunggu Guru Besar'], ['siap', 'Siap, boleh diambil'], ['tolak', 'Ditolak'], ['manual', 'Sudah dikeluarkan']];
+const WARNA_SHEET = { sedia: '#E8F1EA', perlu: '#FFE3C2', pemimpin: '#FFF0BF', guru: '#DCE8FA', siap: '#BFE6CD', tolak: '#FAD0CB' };
+const BULAN = ['JAN', 'FEB', 'MA[CR]', 'APR', 'ME[IY]|MAY', 'JUN', 'JUL', 'OG|AUG', 'SEP', 'O[KC]T', 'NOV', 'D[IE][SC]'].map(x => new RegExp('^(' + x + ')'));
+
+function idSenarai_() {
+  const r = baca_('TETAPAN').filter(x => bersih_(x[0]) === 'SENARAI SIJIL')[0], m = r && (/\/d\/([\w-]{20,})/.exec(r[1]) || /^\s*([\w-]+)\s*$/.exec(r[1]));
+  return m ? m[1] : '';
+}
+function pautanSenarai_() { const id = idSenarai_(); return id ? 'https://docs.google.com/spreadsheets/d/' + id + '/edit' : ''; }
+/** "15 JANUARI 2026", 15/1/2026, 2026-01-15 atau tarikh Sheet → 2026-01-15; selain itu '' */
+function tarikhSheet_(v, zon) {
+  if (Object.prototype.toString.call(v) === '[object Date]') return isNaN(v) ? '' : Utilities.formatDate(v, zon, 'yyyy-MM-dd').slice(0, 10);
+  const s = bersih_(v), dua = n => ('0' + n).slice(-2);
+  let m, t = '';
+  if ((m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(s))) t = m[1] + '-' + dua(m[2]) + '-' + dua(m[3]);
+  else if ((m = /^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4}|\d{2})$/.exec(s))) t = (m[3].length === 2 ? '20' : '') + m[3] + '-' + dua(m[2]) + '-' + dua(m[1]);
+  else if ((m = /^(\d{1,2})[ \-]+([A-Z]{3,})\.?[ \-,]+(\d{4})$/.exec(s))) t = m[3] + '-' + dua(BULAN.findIndex(b => b.test(m[2])) + 1) + '-' + dua(m[1]);
+  try { return t ? tarikhSah_(t) : ''; } catch (e) { return ''; }
+}
+function lencanaBaris_(tab, teks, L) {
+  const t = bersih_(tab), unit = /\bPM\b/.test(t) ? 'PM' : 'PKK', n = bersih_(teks) || LENCANA_TAB[t.split(' ')[0]] || t.replace(/\bPM\b/, '').trim();
+  return L.filter(l => l.unit === unit && !l.luar && bersih_(l.nama).replace(/^LENCANA /, '') === n.replace(/^LENCANA /, ''))[0] || null;
+}
+function bacaSheet_(ss) {
+  const zon = ss.getSpreadsheetTimeZone(), out = [];
+  ss.getSheets().forEach(sh => {
+    const tab = sh.getName();
+    if (tab === TAB_PANEL || sh.getLastRow() < 1) return;
+    const v = sh.getDataRange().getValues(), h = v[0].map(bersih_), k = {};
+    Object.keys(LAJUR_SHEET).forEach(n => { k[n] = h.findIndex(x => LAJUR_SHEET[n].test(x)); });
+    if (k.nama < 0 || k.no < 0 || k.hantar < 0 || k.status < 0) return;
+    const sel = (r, n) => k[n] < 0 ? '' : r[k[n]];
+    v.slice(1).forEach((r, i) => out.push({ sh: sh, tab: tab, r: i + 2, k: k, nama: bersih_(sel(r, 'nama')), no: bersih_(sel(r, 'no')), tarikh: tarikhSheet_(sel(r, 'tarikh'), zon), ic: icBersih_(sel(r, 'ic')),
+      lencana: bersih_(sel(r, 'lencana')), keluar: !!bersih_(sel(r, 'keluar')), hantar: sel(r, 'hantar') === true, status: String(sel(r, 'status')) }));
+  });
+  return out;
+}
+/** Tetapkan jenis & teks status setiap baris daripada rekod sijil. Baris dipadankan ikut no. sijil, kemudian ikut nama. */
+function nilaiSheet_(B, semua) {
+  const L = bacaLencana_(), T = bacaTemplate_(), M = petaMurid_(false), kunci = n => tokenNama_(n).join(' '), guna = {};
+  const pasti = (x, s) => { x.sijil = s; guna[s.t] = 1; };
+  B.forEach(x => {
+    x.sijil = x.batal = null; x.bentrok = ''; x.jenis = 'kosong'; x.teks = ''; x.calon = null; x.masalah = null;
+    if (!x.nama) return;
+    x.lc = lencanaBaris_(x.tab, x.lencana, L);
+    x.butir = x.lc && perluButir_(x.lc, T) ? teks_(x.lencana, 60).toUpperCase() : '';
+    if (!x.lc || !x.no) return;
+    semua.filter(s => s.lid === x.lc.id && s.no === x.no).forEach(s => {
+      const sama = kunci(s.nama) === kunci(x.nama);
+      if (s.status === ST.BATAL) { if (sama) x.batal = s; } else if (sama || s.status === ST.TOLAK) pasti(x, s); else x.bentrok = s.nama;
+    });
+  });
+  B.filter(x => x.nama && x.lc && !x.sijil && !x.bentrok).forEach(x => {
+    const c = semua.filter(s => s.status !== ST.BATAL && !guna[s.t] && s.lid === x.lc.id && kunci(s.nama) === kunci(x.nama) && (s.butir || '') === x.butir);
+    if (c.length === 1) pasti(x, c[0]);
+  });
+  const perluPadan = B.filter(x => x.nama && (!x.sijil || x.sijil.status === ST.TOLAK)), hasil = padanNama_(perluPadan.map(x => x.nama), murid_());
+  perluPadan.forEach((x, i) => {
+    const h = hasil[i], m = x.pilihan || h.murid;
+    x.murid = m || null;
+    // Kad pengenalan yang pernah dimasukkan untuk murid ini digunakan semula (nama unik sahaja)
+    if (m && !x.ic && M['#' + m.nama] === 1) { const lama = semua.filter(s => s.nama === m.nama && s.ic).pop(); if (lama) x.ic = lama.ic; }
+    if (!x.lc) x.masalah = x.lencana || !/^LK\b/.test(bersih_(x.tab)) ? 'Lencana ini tiada dalam sistem.' : 'Isi lajur LENCANA.';
+    else if (!T[x.lc.template]) x.masalah = 'Lencana ini belum ada template.';
+    else if (x.bentrok) x.masalah = 'No. sijil ini sudah digunakan untuk ' + x.bentrok + '.';
+    else if (!m) { x.calon = h.calon; x.masalah = h.calon.length ? 'Semak nama. Mungkin: ' + h.calon.slice(0, 3).map(c => c.nama + ' (' + c.kelas + ')').join(' / ') : 'Nama tiada dalam master list.'; }
+    else if (!x.tarikh) x.masalah = 'Isi tarikh lulus.';
+    else { const r = semakBaris_({ nama: m.nama, kelas: m.kelas, no: x.no, ic: x.ic, butir: x.butir }, x.lc.id, semua, M, x.sijil ? x.sijil.t : '', perluButir_(x.lc, T)); x.masalah = r && r.mesej; }
+  });
+  B.forEach(x => {
+    if (!x.nama) return;
+    const s = x.sijil, nota = s && s.no !== x.no ? ' (no. dalam sistem: ' + (s.no || 'tiada') + ')' : '';
+    if (s && s.status !== ST.TOLAK) { x.jenis = s.status === ST.COORDINATOR ? 'pemimpin' : s.status === ST.PRINCIPAL ? 'guru' : 'siap'; x.teks = KIRA_SHEET.filter(k => k[0] === x.jenis)[0][1] + nota; }
+    else if (x.hantar && x.masalah) { x.jenis = 'perlu'; x.teks = '⚠ ' + x.masalah; }
+    else if (s) { x.jenis = 'tolak'; x.teks = 'Ditolak · ' + s.sebab; }
+    else if (x.batal) { x.jenis = 'batal'; x.teks = 'Dibatalkan · ' + x.batal.sebab; }
+    else if (x.keluar) { x.jenis = 'manual'; x.teks = 'Sudah dikeluarkan'; }
+    else { x.jenis = x.masalah ? 'perlu' : 'sedia'; x.teks = x.masalah ? '⚠ ' + x.masalah : 'Sedia dihantar'; }
+  });
+}
+/** Sheet Sir dibuka sesiapa yang ada pautan? (kad pengenalan tidak patut ada di situ) */
+function sheetAwam_(id) { try { return /^ANYONE/.test(String(DriveApp.getFileById(id).getSharingAccess())); } catch (e) { console.warn('Perkongsian: ' + e); return false; } }
+/** Edit dalam Sheet Sir → semakEmel (pintu masuk yang sudah ada dalam kod asas, jadi tiada kod perlu ditampal). */
+function pencetus_(id) {
+  if (prop_('PENCETUS') === id) return;
+  ScriptApp.getProjectTriggers().filter(t => String(t.getTriggerSource()) === 'SPREADSHEETS').forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('semakEmel').forSpreadsheet(id).onEdit().create();
+  setProp_('PENCETUS', id);
+}
+/** Hantar baris bertanda (atau pilihan dari /urus), kemudian tulis semula STATUS. pilih: [{tab, r, no, nama, murid:{nama,kelas}, ic}] */
+function segerak_(pilih) {
+  const id = idSenarai_();
+  if (!id) return null;
+  return kunci_(() => {
+    try { pencetus_(id); } catch (e) { console.error('Pencetus: ' + e); }   // tanpa pencetus, semakEmel tetap berjalan setiap 15 minit
+    const ss = SpreadsheetApp.openById(id), panel = ss.getSheetByName(TAB_PANEL), B = bacaSheet_(ss), awal = B.map(x => x.hantar), awam = sheetAwam_(id);
+    const semuaSedia = !!panel && panel.getRange(3, 2).getValues()[0][0] === true, tertinggal = [];
+    if (panel && semuaSedia) panel.getRange(3, 2).setValue(false);
+    (pilih || []).forEach(p => {
+      const x = B.filter(y => y.tab === p.tab && y.r === Number(p.r) && y.no === bersih_(p.no) && y.nama === bersih_(p.nama))[0];
+      if (!x) { tertinggal.push(p.nama); return; }
+      x.hantar = x.web = true;
+      if (p.ic) x.ic = icBersih_(p.ic);
+      if (p.murid && p.murid.nama) x.pilihan = { nama: bersih_(p.murid.nama), kelas: bersih_(p.murid.kelas) };
+    });
+    let semua = bacaSijil_();
+    nilaiSheet_(B, semua);
+    const hantar = B.filter(x => x.nama && !x.masalah && (!x.sijil || x.sijil.status === ST.TOLAK) && (x.hantar || (semuaSedia && x.jenis === 'sedia'))), kini = new Date().toISOString();
+    const M = petaMurid_(false), baru = [], ubah = [], siap = [];
+    hantar.forEach(x => {
+      const d = { nama: x.murid.nama, kelas: x.murid.kelas, no: x.no, butir: x.butir, ic: x.ic, tarikh: x.tarikh, lid: x.lc.id, unit: x.lc.unit, lencana: x.lc.nama, template: x.lc.template, status: ST.COORDINATOR, coordinator: '', principal: '', sebab: '' };
+      if (semakBaris_(d, d.lid, semua.concat(baru), M, x.sijil ? x.sijil.t : '', false)) return;   // berulang dalam kumpulan ini: dinilai semula di bawah
+      if (x.sijil) ubah.push(Object.assign(x.sijil, d)); else baru.push(Object.assign({ t: token32_(), dicipta: kini }, d));
+      siap.push(x);
+    });
+    if (ubah.length) simpanSijil_(ubah);
+    if (baru.length) tambah_('SIJIL', baru.map(barisSijil_));
+    if (siap.length) {
+      setProp_('NOTIS_COORDINATOR', '1');
+      log_('ADMIN', 'Hantar dari Sheet', siap.map(x => x.no).join(', '));
+      siap.forEach(x => { if (x.pilihan && x.nama !== x.pilihan.nama) { x.nama = x.pilihan.nama; x.sh.getRange(x.r, x.k.nama + 1).setValue(x.nama); } });
+      semua = bacaSijil_();
+      nilaiSheet_(B, semua);
+    }
+    B.forEach((x, i) => {
+      const selesai = !x.nama || (x.sijil && x.sijil.status !== ST.TOLAK);
+      if (awal[i] && selesai) x.sh.getRange(x.r, x.k.hantar + 1).setValue(false);
+      if (x.teks !== x.status) x.sh.getRange(x.r, x.k.status + 1).setValue(x.teks).setBackground(WARNA_SHEET[x.jenis] || null);
+    });
+    const kira = {}; B.forEach(x => { kira[x.jenis] = (kira[x.jenis] || 0) + 1; });
+    const belum = B.filter(x => x.hantar && x.masalah && x.jenis === 'perlu').length;
+    const mesej = siap.length ? siap.length + ' sijil dihantar kepada Pemimpin Unit.' : semuaSedia || pilih ? 'Tiada sijil yang sedia dihantar.' : '';
+    const penuh = mesej + (belum ? ' ' + belum + ' baris perlu dilengkapkan.' : '') + (tertinggal.length ? ' ' + tertinggal.length + ' baris sudah berubah dalam Sheet, semak semula.' : '');
+    if (panel) {
+      if (mesej) panel.getRange(4, 2).setValue(Utilities.formatDate(new Date(), TZ, 'd/M/yyyy h:mm a') + ' · ' + penuh);
+      const p = [['', awam ? 'Sheet ini boleh dibuka sesiapa yang ada pautan. Tukar kepada Restricted sebelum mengisi kad pengenalan.' : '']].concat([['RINGKASAN', 'BILANGAN']], KIRA_SHEET.map(k => [k[1], kira[k[0]] || 0])), jul = panel.getRange(5, 1, p.length, 2);
+      if (JSON.stringify(jul.getValues()) !== JSON.stringify(p)) jul.setValues(p);
+    }
+    return { ok: true, bil: siap.length, mesej: penuh, awam: awam, baris: B.filter(x => x.nama).map(x => ({ tab: x.tab, r: x.r, nama: x.nama, kelas: x.sijil ? x.sijil.kelas : x.murid ? x.murid.kelas : '', no: x.no, tarikh: x.tarikh, ic: x.ic,
+      lencana: x.lc ? x.lc.unit + ' · ' + x.lc.nama.replace(/^Lencana /, '') : x.tab, jenis: x.jenis, teks: x.teks, masalah: x.masalah || '', calon: x.calon, t: x.sijil ? x.sijil.t : '' })) };
+  });
+}
+/** Kegagalan Sheet Sir (cth. sibuk, dipadam) tidak boleh menghentikan kelulusan atau emel. */
+function segerakDiam_() { try { segerak_(); } catch (e) { console.error('Sheet nombor sijil: ' + (e && e.stack || e)); } }
+function sheetData_() { const h = segerak_(); if (!h) throw ralat_('Sheet nombor sijil belum disambung.'); return h; }
+function sheetHantar_(b) {
+  const l = Array.isArray(b.pilih) ? b.pilih : [];
+  if (!l.length) throw ralat_('Pilih sekurang-kurangnya seorang murid.');
+  if (l.length > HAD_JANA) throw ralat_('Paling banyak ' + HAD_JANA + ' murid sekali jana.');
+  const h = segerak_(l);
+  if (!h) throw ralat_('Sheet nombor sijil belum disambung.');
+  return h;
+}
+
 // ===== 9. DRIVE: "Sijil Pengakap Tinta" / Template, Sijil / <kelas> (peribadi, jangan kongsi) =====
 function folder_() {
   const id = prop_('FOLDER');
@@ -613,6 +781,11 @@ function emel_(kepada, tajuk, baris, kod) {
 /** Trigger setiap 15 minit: satu ringkasan sahaja, tanpa nama murid. */
 function semakEmel() {
   const baharu = pintu_('semakEmel'); if (baharu) return baharu();
+  // Fungsi ini juga dipanggil setiap kali Sheet nombor sijil diedit (pencetus_). Emel tetap paling kerap 15 minit sekali.
+  if (Date.now() - Number(prop_('EMEL_PADA') || 0) > 14 * 60000) { setProp_('EMEL_PADA', Date.now()); hantarEmel_(); }
+  segerakDiam_();
+}
+function hantarEmel_() {
   const semua = bacaSijil_(), n = st => semua.filter(s => s.status === st).length;
   [['COORDINATOR', prop_('EMEL_COORDINATOR'), n(ST.COORDINATOR), x => x + ' sijil pengakap menunggu kelulusan anda'],
     ['PRINCIPAL', prop_('EMEL_PRINCIPAL'), n(ST.PRINCIPAL), x => x + ' sijil pengakap menunggu kelulusan anda'],
@@ -647,6 +820,8 @@ function pasang() {
   folder_();
   ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'semakEmel').forEach(t => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger('semakEmel').timeBased().everyMinutes(15).create();
+  setProp_('PENCETUS', '');
+  segerakDiam_();
   const baru = [['KOD_ADMIN', 'Kod admin (halaman /urus)'], ['GOD_MASTER', 'God Master (batal sijil siap, jana kod pelulus)']].filter(k => !prop_(k[0]));
   if (baru.length) {
     const nilai = baru.map(() => rawak_(12));
@@ -689,7 +864,7 @@ function tetapMaster() {
   try { SpreadsheetApp.getUi().alert(murid_(true).length + ' murid dibaca.'); } catch (e) { setProp_('MASTER_ID', lama); SpreadsheetApp.getUi().alert('Tidak dapat dibaca: ' + e.message); }
 }
 
-// ===== 12. KEMAS KINI KOD (hanya bila Sir tekan menu) =====
+// ===== 12. KEMAS KINI KOD (menu Sheet, atau terus oleh Claude melalui /exec?action=kemasKini) =====
 // Google tidak membenarkan Apps Script API dalam projek biasa (walaupun dihidupkan di usersettings), jadi kaedah Hari Sukan digunakan:
 // kod yang ditampal = KOD ASAS. Kod baharu dari GitHub diuji, disimpan dalam Script Properties KOD_ISI*, dan setiap pintu masuk menyerahkan kerja
 // kepadanya (pintu_). Kod tersimpan rosak → kod asas digunakan. Skop, trigger, menu atau pintu masuk baharu → naikkan ASAS_MIN = VERSI (perlu ditampal semula).
@@ -739,7 +914,7 @@ function pintu_(nama) {
 }
 /** Kod baharu membaca data sebenar sebelum digunakan. */
 function ujiKod_() { bacaTemplate_(); bacaSijil_(); return bacaLencana_().length > 0; }
-/** Pulangkan mesej untuk Sir. Kod lama terus digunakan jika apa-apa gagal. Sentiasa dijalankan oleh kod asas. */
+/** Pulangkan mesej untuk Sir. Kod lama terus digunakan jika apa-apa gagal. Dijalankan oleh kod asas (menu) atau kod tersimpan (kemasKiniTerus_). */
 function kemasKiniKod_() {
   const kurang = ['ADMIN_ID', 'MASTER_ID', 'FOLDER', 'KOD_ADMIN', 'GOD_MASTER'].filter(k => !prop_(k));
   if (kurang.length) throw ralat_('Jalankan Pasang dahulu. Belum ditetapkan: ' + kurang.join(', ') + '.');
@@ -750,13 +925,20 @@ function kemasKiniKod_() {
   if (!v || !min || kod.length < 20000 || kod.indexOf('function menuKemasKini(') < 0) throw ralat_('Kod dari GitHub tidak lengkap. Tiada perubahan dibuat.');
   const versi = Number(v[1]), simpan = kodSimpanan_(), kini = Math.max(VERSI, simpan ? simpan.versi : 0);
   if (versi <= kini) return 'Kod sudah terkini (versi ' + kini + ').';
-  if (Number(min[1]) > VERSI) throw ralat_('Versi ' + versi + ' perlu ditampal sekali dalam Apps Script. Minta fail kod daripada Claude.');
+  if (Number(min[1]) > (dalamKod_() ? DALAM_KOD : VERSI)) throw ralat_('Versi ' + versi + ' perlu ditampal sekali dalam Apps Script. Minta fail kod daripada Claude.');
   let ok = false;
   try { const k = muatKod_(kod); ok = k.VERSI === versi && k.ujiKod_() === true; } catch (e) { throw ralat_('Kod baharu gagal ujian: ' + e.message + ' Tiada perubahan dibuat.'); }
   if (!ok) throw ralat_('Kod baharu gagal ujian. Tiada perubahan dibuat.');
   simpanKod_(kod, versi);
   log_('ADMIN', 'Kemas kini kod', 'Versi ' + versi + ' · ' + m[1].slice(0, 7));
   return 'Kod dikemas kini kepada versi ' + versi + '. Web terus menggunakannya; URL tidak berubah.';
+}
+/** Tanpa kod admin. Selamat dibuka sesiapa: hanya memasang kod dari repo dan cabang tetap di atas, paling kerap sekali seminit. */
+function kemasKiniTerus_() {
+  const c = CacheService.getScriptCache();
+  if (c.get('kemas')) return { ok: false, ralat: 'Baru disemak. Cuba lagi selepas seminit.' };
+  c.put('kemas', '1', 60);
+  try { return { ok: true, mesej: kunci_(kemasKiniKod_) }; } catch (x) { console.error(x && x.stack ? x.stack : x); return { ok: false, ralat: x.pengguna ? x.message : 'Ralat sistem.' }; }
 }
 function menuKemasKini() {
   let t;

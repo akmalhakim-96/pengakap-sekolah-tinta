@@ -47,14 +47,15 @@
           v.forEach(function (b, i) { while (d.length < r + i) d.push([]); b.forEach(function (x, j) { if (/^[=+]/.test(String(x))) throw new Error('Formula ditulis: ' + x); var row = d[r - 1 + i]; while (row.length < c - 1 + j) row.push(''); row[c - 1 + j] = x; }); });
           return o;
         },
-        setNumberFormat: function () { return o; }, setFontWeight: function () { return o; }
+        setNumberFormat: function () { return o; }, setBackground: function () { return o; }, setFontWeight: function () { return o; }
       };
       o.getDisplayValues = function () { return o.getValues().map(function (b) { return b.map(String); }); };
       o.setValue = function (v) { return o.setValues([[v]]); };
       return o;
     }
-    function helai(d) {
+    function helai(d, nama) {
       var sh = {
+        getName: function () { return nama; },
         getLastRow: function () { var n = d.length; while (n && !d[n - 1].some(function (x) { return x !== '' && x != null; })) n--; return n; },
         getMaxRows: function () { return Math.max(1000, d.length); }, insertRowsAfter: function () {}, setFrozenRows: function () {},
         getRange: function (r, c, nr, nc) { return julat(d, r, c, nr, nc); },
@@ -64,13 +65,13 @@
     }
     function buku(id) {
       var b = S.helai[id]; if (!b) throw new Error('Sheet tiada: ' + id);
-      return { getId: function () { return id; }, getSheetByName: function (n) { return b[n] ? helai(b[n]) : null; }, insertSheet: function (n) { b[n] = []; return helai(b[n]); } };
+      return { getId: function () { return id; }, getSheetByName: function (n) { return b[n] ? helai(b[n], n) : null; }, getSheets: function () { return Object.keys(b).map(function (n) { return helai(b[n], n); }); }, getSpreadsheetTimeZone: function () { return 'Asia/Kuala_Lumpur'; }, insertSheet: function (n) { b[n] = []; return helai(b[n], n); } };
     }
     function blob(d, jenis, nama) { return { d: d, nama: nama || '', getBytes: function () { return typeof d === 'string' ? s8(utf8(d)) : d; } }; }
     function fail(id) {
       var f = S.fail[id]; if (!f) throw new Error('Fail tiada: ' + id);
       return {
-        getId: function () { return id; }, getName: function () { return f.nama; }, isTrashed: function () { return !!f.buang; }, setTrashed: function (v) { f.buang = v; },
+        getId: function () { return id; }, getName: function () { return f.nama; }, getSharingAccess: function () { return f.kongsi || 'PRIVATE'; }, isTrashed: function () { return !!f.buang; }, setTrashed: function (v) { f.buang = v; },
         getBlob: function () { return { getBytes: function () { return { b64: f.b64 }; } }; },
         createFolder: function (n) { return baru({ nama: n, induk: id, folder: true }); },
         createFile: function (b) { return baru({ nama: b.nama, induk: id, b64: b.d.b64 }); },
@@ -95,8 +96,8 @@
         },
         MailApp: { sendEmail: function (e) { S.emel.push(e); } }, ContentService: { MimeType: { JSON: 1 }, createTextOutput: teksOut },
         UrlFetchApp: { fetch: function (u, o) { return g.ambil(u, o || {}); } },
-        ScriptApp: { getOAuthToken: function () { return 'token'; }, getScriptId: function () { return 'SKRIP'; }, getProjectTriggers: function () { return (S.trigger || []).map(function (f) { return { getHandlerFunction: function () { return f; } }; }); }, deleteTrigger: function (t) { S.trigger = S.trigger.filter(function (f) { return f !== t.getHandlerFunction(); }); },
-          newTrigger: function (f) { var o = { timeBased: function () { return o; }, everyMinutes: function () { return o; }, create: function () { S.trigger = (S.trigger || []).concat(f); } }; return o; } },
+        ScriptApp: { getOAuthToken: function () { return 'token'; }, getScriptId: function () { return 'SKRIP'; }, getProjectTriggers: function () { return (S.trigger || []).map(function (x) { var p = x.split('@'); return { teks: x, getHandlerFunction: function () { return p[0]; }, getTriggerSource: function () { return p[1] ? 'SPREADSHEETS' : 'CLOCK'; } }; }); }, deleteTrigger: function (t) { S.trigger = S.trigger.filter(function (x) { return x !== t.teks; }); },
+          newTrigger: function (f) { var o = { timeBased: function () { return o; }, everyMinutes: function () { return o; }, forSpreadsheet: function (id) { f += '@' + id; return o; }, onEdit: function () { return o; }, create: function () { S.trigger = (S.trigger || []).concat(f); } }; return o; } },
         Session: { getEffectiveUser: function () { return { getEmail: function () { return 'pemilik@contoh.test'; } }; } }, console: { log: function (t) { S.log = t; }, warn: function () {}, error: function (e) { if (!S.senyap) root.console.error(e); } }
     };
     return g;
