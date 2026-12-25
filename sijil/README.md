@@ -9,7 +9,8 @@ Jana sijil lencana pengakap (PKK & PM) daripada template, dengan kelulusan Coord
 | `/sijil/lulus` | Coordinator Kokurikulum & Principal |
 | `/sijil/sah?s=…` | Pengesahan kod QR |
 
-Selagi `API_URL` dalam `assets/js/config.js` kosong, laman berjalan dalam **mod contoh** dengan murid rekaan.
+Laman bersambung ke Apps Script sebenar melalui `API_URL` dalam `assets/js/config.js`. Jika dikosongkan, laman berjalan dalam **mod contoh** dengan murid
+rekaan (inilah yang digunakan oleh ujian).
 
 > **Repo ini awam.** Jangan letak template sebenar, nama murid, tandatangan, password atau ID Sheet di sini.
 

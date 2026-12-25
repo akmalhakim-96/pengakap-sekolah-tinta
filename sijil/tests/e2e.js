@@ -5,7 +5,8 @@ const AKAR = path.join(__dirname, '..'), KELUAR = process.argv[2] || '';
 const JENIS = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
 const server = http.createServer((q, r) => {
   let f = path.join(AKAR, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith(path.sep)) f += 'index.html'; if (!path.extname(f)) f += '.html';   // seperti GitHub Pages
-  fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'Content-Type': JENIS[path.extname(f)] || 'application/octet-stream' }); r.end(d); });
+  fs.readFile(f, (e, d) => { if (!e && f.endsWith('config.js')) d = String(d).replace(/API_URL: '[^']*'/, "API_URL: ''");   // JANGAN sentuh sistem sebenar
+    r.writeHead(e ? 404 : 200, { 'Content-Type': JENIS[path.extname(f)] || 'application/octet-stream' }); r.end(d); });
 });
 /** PDF satu muka surat A4 melintang sebagai template. */
 function pdfUji() {
@@ -18,7 +19,7 @@ function pdfUji() {
   await new Promise(ok => server.listen(0, ok));
   const U = `http://localhost:${server.address().port}/`, b = await chromium.launch(), c = await b.newContext({ viewport: { width: 1280, height: 850 }, acceptDownloads: true }), ralat = [];
   c.setDefaultTimeout(15000); await c.addInitScript(() => { if (!localStorage.getItem('pengakap_bahasa')) localStorage.setItem('pengakap_bahasa', 'bm'); });
-  const buka = async (url, w) => { const p = await c.newPage(); if (w) await p.setViewportSize({ width: w, height: 844 }); p.on('pageerror', e => ralat.push(url + ': ' + e.message)); p.on('dialog', d => d.accept()); await p.goto(U + url); return p; };
+  const buka = async (url, w) => { const p = await c.newPage(); if (w) await p.setViewportSize({ width: w, height: 844 }); p.on('pageerror', e => ralat.push(url + ': ' + e.message)); p.on('request', q => { if (/script\.google/.test(q.url())) ralat.push('memanggil sistem sebenar: ' + q.url().slice(0, 40)); }); p.on('dialog', d => d.accept()); await p.goto(U + url); return p; };
   const gambar = (p, n) => KELUAR ? p.screenshot({ path: path.join(KELUAR, n + '.png'), fullPage: true }) : null, langkah = s => console.log('✓ ' + s);
   const lebar = async (p, n) => A.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), n + ': tiada skrol mendatar');
 
