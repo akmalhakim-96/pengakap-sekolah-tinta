@@ -3,6 +3,8 @@
   'use strict';
   var KELAS = ['3 CONTOH', '4 CONTOH', '5 CONTOH', '1 REKAAN', '2 REKAAN'], S = null, m = null;
   var DEPAN = ['ADAM', 'NUR AISYAH', 'DANISH', 'HANNAH', 'IRFAN', 'MARYAM', 'LUQMAN', 'SOFEA', 'ZAYD', 'UMAIRAH'], AKHIR = ['CONTOH', 'REKAAN', 'UJIAN', 'SAMPEL', 'CUBAAN'];
+  /** No. rekaan (bukan no. sebenar): 000000-00-xxxx */
+  function icRekaan(n) { var j = 0; for (var i = 0; i < n.length; i++) j = (j * 31 + n.charCodeAt(i)) % 10000; return '00000000' + ('000' + j).slice(-4); }
   function murid() {
     var l = [['NAMA', 'KELAS 2027']];
     AKHIR.forEach(function (a, i) { DEPAN.forEach(function (d, j) { l.push([d + (/^(NUR|HANNAH|MARYAM|SOFEA|UMAIRAH)/.test(d) ? ' BINTI ' : ' BIN ') + a, KELAS[(i + j) % 5]]); }); });
@@ -22,7 +24,7 @@
     k.width = W; k.height = H; c.fillStyle = '#FFFDF6'; c.fillRect(0, 0, W, H); c.textAlign = 'center';
     c.strokeStyle = warna; c.lineWidth = W * 0.012; c.strokeRect(W * 0.03, W * 0.03, W * 0.94, H - W * 0.06); c.strokeStyle = '#D9A400'; c.lineWidth = 3; c.strokeRect(W * 0.045, W * 0.045, W * 0.91, H - W * 0.09);
     t('TEMPLATE CONTOH', H * 0.16, H * 0.022, '#777'); t(unit, H * 0.23, H * 0.03, warna, 700); t(nama.toUpperCase(), H * 0.31, H * 0.045, warna, 800); t('Dengan ini disahkan bahawa', H * 0.385, H * 0.02, '#333'); t('telah memenuhi syarat lencana ini pada', H * 0.585, H * 0.02, '#333');
-    c.strokeStyle = '#333'; c.lineWidth = 2; [[0.1, 'Coordinator Kokurikulum'], [0.65, 'Principal']].forEach(function (p) { c.beginPath(); c.moveTo(W * p[0], H * 0.84); c.lineTo(W * (p[0] + 0.25), H * 0.84); c.stroke(); c.font = '400 ' + H * 0.017 + 'px "Sijil Sans"'; c.fillStyle = '#333'; c.fillText(p[1], W * (p[0] + 0.125), H * 0.865); });
+    c.strokeStyle = '#333'; c.lineWidth = 2; [[0.1, 'Pemimpin Unit'], [0.65, 'Guru Besar']].forEach(function (p) { c.beginPath(); c.moveTo(W * p[0], H * 0.84); c.lineTo(W * (p[0] + 0.25), H * 0.84); c.stroke(); c.font = '400 ' + H * 0.017 + 'px "Sijil Sans"'; c.fillStyle = '#333'; c.fillText(p[1], W * (p[0] + 0.125), H * 0.865); });
     return k.toDataURL('image/jpeg', 0.85).split(',')[1];
   }
   function baru() {
@@ -35,12 +37,12 @@
     [['L01', 1240, 1754, 'PENGAKAP KANAK-KANAK', 'Lencana Keahlian', '#0F6B43'], ['L06', 1754, 1240, 'PENGAKAP KANAK-KANAK', 'Lencana Keris Gangsa', '#7A4A12'], ['L09', 1754, 1240, 'PENGAKAP MUDA', 'Lencana Keahlian', '#0F3D6B']].forEach(function (x) {
       post({ action: 'templateSimpan', lencana: x[0], imej: templat(x[1], x[2], x[3], x[4], x[5]), lebar: x[1], tinggi: x[2], susun: J.asal() });
     });
-    [['COORDINATOR', 'CIKGU COORDINATOR REKAAN'], ['PRINCIPAL', 'PRINCIPAL REKAAN']].forEach(function (p) {
+    [['COORDINATOR', 'PEMIMPIN UNIT REKAAN'], ['PRINCIPAL', 'GURU BESAR REKAAN']].forEach(function (p) {
       var k = post({ action: 'pelulusKod', peranan: p[0], godMaster: 'contoh-god' }).kod;
       sesi[p[0]] = post({ action: 'lulusAktif', peranan: p[0], kodSekali: k, kata: 'contoh-lulus' }).sesi;
       post({ action: 'lulusTtd', sesi: sesi[p[0]], nama: p[1], ttd: J.TTD_CONTOH });
     });
-    var jana = function (l, t, s) { post({ action: 'jana', lencana: l, tarikh: t, senarai: s.map(function (x) { return { nama: x[0], kelas: x[1], no: x[2] }; }) }); };
+    var jana = function (l, t, s) { post({ action: 'jana', lencana: l, tarikh: t, senarai: s.map(function (x) { return { nama: x[0], kelas: x[1], no: x[2], ic: icRekaan(x[0]) }; }) }); };
     var lulus = function (p) { post({ action: 'lulusPutus', sesi: sesi[p], tindakan: 'LULUS', t: post({ action: 'lulusData', sesi: sesi[p] }).menunggu.map(function (s) { return s.t; }) }); };
     jana('L01', '2026-03-14', [['ADAM BIN CONTOH', '3 CONTOH', 'C-0001'], ['MUHAMMAD AFIQ ZULKARNAIN BIN MUHAMMAD HAFIZUDDIN REKAAN', '5 CONTOH', 'C-0002'], ['SITI SENAMA BINTI REKAAN', '5 CONTOH', 'C-0003']]);
     jana('L06', '2026-10-24', [['ADAM BIN CONTOH', '3 CONTOH', 'KG-0107']]);

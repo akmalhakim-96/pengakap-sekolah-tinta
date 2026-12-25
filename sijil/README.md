@@ -1,12 +1,12 @@
 # Sijil Pengakap · Sekolah Tinta
 
-Jana sijil lencana pengakap (PKK & PM) daripada template, dengan kelulusan Coordinator Kokurikulum dan Principal.
+Jana sijil lencana pengakap (PKK & PM) daripada template, dengan kelulusan Pemimpin Unit dan Guru Besar.
 
 | Halaman | Untuk |
 |---|---|
 | `/sijil` | Ibu bapa: cari nama anak, muat turun sijil |
 | `/sijil/urus` | Sir: template, jana sijil, senarai, pelulus |
-| `/sijil/lulus` | Coordinator Kokurikulum & Principal |
+| `/sijil/lulus` | Pemimpin Unit & Guru Besar |
 | `/sijil/sah?s=…` | Pengesahan kod QR |
 
 Laman bersambung ke Apps Script sebenar melalui `API_URL` dalam `assets/js/config.js`. Jika dikosongkan, laman berjalan dalam **mod contoh** dengan murid

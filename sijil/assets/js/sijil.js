@@ -4,9 +4,9 @@
   'use strict';
   var BULAN = { bm: ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'],
     en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] };
-  var MEDAN = { nama: 'Nama murid', no: 'No. sijil', tarikh: 'Tarikh', ttdC: 'Tandatangan Coordinator', ttdP: 'Tandatangan Principal', qr: 'Kod QR',
-    butir: 'Nama kepandaian', kelas: 'Kelas', namaC: 'Nama Coordinator', namaP: 'Nama Principal' };
-  var PILIHAN = ['butir', 'kelas', 'namaC', 'namaP'];
+  var MEDAN = { nama: 'Nama murid', no: 'No. sijil', tarikh: 'Tarikh', ttdC: 'Tandatangan Pemimpin Unit', ttdP: 'Tandatangan Guru Besar', qr: 'Kod QR',
+    ic: 'Kad pengenalan', butir: 'Nama kepandaian', kelas: 'Kelas', namaC: 'Nama Pemimpin Unit', namaP: 'Nama Guru Besar' };
+  var PILIHAN = ['ic', 'butir', 'kelas', 'namaC', 'namaP'];
   var TTD_CONTOH = 'M40 90L62 40L84 28L92 52L74 98L58 104L70 78L118 56L140 60L134 86L150 90L172 58L186 62L180 88L204 84L226 50L246 40L238 78L262 84L300 52L356 44';
 
   function tarikh(iso, bhs) { var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(iso || ''); return m ? +m[3] + ' ' + BULAN[bhs === 'en' ? 'en' : 'bm'][m[2] - 1] + ' ' + m[1] : ''; }
@@ -14,6 +14,7 @@
     return String(s || '').toLowerCase().replace(/(^|[\s\-(@.\/])([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); })
       .replace(/ (Bin|Binti|A\/L|A\/P)(?= )/g, function (m) { return m.toLowerCase(); });
   }
+  function ic(s) { s = String(s || ''); return /^\d{12}$/.test(s) ? s.slice(0, 6) + '-' + s.slice(6, 8) + '-' + s.slice(8) : s; }
   function url(t) { return window.PENGAKAP.URL_AWAM.replace(/\/?$/, '/') + 'sah?s=' + t; }
 
   var sedia = null, IMEJ = {};
@@ -59,7 +60,7 @@
     c.textBaseline = 'middle';
     oleh = oleh || {};
     var C = oleh.COORDINATOR || {}, P = oleh.PRINCIPAL || {}, orang = function (n) { return susun.besar ? String(n || '').toUpperCase() : kapital(n); };
-    var teks = { nama: orang(s.nama), no: s.no, tarikh: tarikh(s.tarikh, susun.bahasa), kelas: s.kelas, butir: orang(s.butir), namaC: orang(C.nama), namaP: orang(P.nama) };
+    var teks = { nama: orang(s.nama), no: s.no, tarikh: tarikh(s.tarikh, susun.bahasa), kelas: s.kelas, butir: orang(s.butir), ic: ic(s.ic), namaC: orang(C.nama), namaP: orang(P.nama) };
     Object.keys(MEDAN).forEach(function (n) {
       var m = susun[n]; if (!m) return;
       var k = { x: m.x * W, y: m.y * H, w: m.w * W, h: m.h * H };
@@ -92,7 +93,7 @@
   function asal() {   // susunan permulaan sebelum Sir mengalihkan kotak
     var t = function (x, y, w, h, saiz, tebal) { return { x: x, y: y, w: w, h: h, saiz: saiz, warna: '#111111', jajar: 'tengah', fon: 'serif', tebal: !!tebal }; };
     return { nama: t(0.15, 0.42, 0.7, 0.1, 0.038, true), no: t(0.68, 0.075, 0.22, 0.04, 0.02), tarikh: t(0.35, 0.62, 0.3, 0.04, 0.02),
-      ttdC: { x: 0.1, y: 0.74, w: 0.25, h: 0.09 }, ttdP: { x: 0.65, y: 0.74, w: 0.25, h: 0.09 }, qr: { x: 0.43, y: 0.76, w: 0.14, h: 0.14 }, bahasa: 'bm', besar: true };
+      ttdC: { x: 0.1, y: 0.74, w: 0.25, h: 0.09 }, ttdP: { x: 0.65, y: 0.74, w: 0.25, h: 0.09 }, qr: { x: 0.43, y: 0.76, w: 0.14, h: 0.14 }, ic: t(0.35, 0.53, 0.3, 0.035, 0.022, true), bahasa: 'bm', besar: true };
   }
 
   // ---------- PDF: satu JPEG setiap muka surat ----------
@@ -184,5 +185,5 @@
       .catch(function (e) { console.error(e); throw new Error('Fail ini tidak dapat dibaca. Guna PDF, JPG atau PNG.'); });
   }
   window.Sijil = { MEDAN: MEDAN, PILIHAN: PILIHAN, TTD_CONTOH: TTD_CONTOH, siap: siap, template: template, keImej: keImej, lukis: lukis, tera: tera, asal: asal, satuPDF: satuPDF, keB64: keB64, dariB64: dariB64,
-    simpan: simpan, oleh: oleh, keDrive: keDrive, bacaTemplate: bacaTemplate, pdfKeKanvas: pdfKeKanvas, tarikh: tarikh, kapital: kapital, url: url };
+    simpan: simpan, oleh: oleh, keDrive: keDrive, bacaTemplate: bacaTemplate, pdfKeKanvas: pdfKeKanvas, tarikh: tarikh, ic: ic, kapital: kapital, url: url };
 })();

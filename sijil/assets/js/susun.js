@@ -7,11 +7,11 @@
     var S = JSON.parse(JSON.stringify(o.susun)), imej = o.imej, kini = 'nama', nama = PANJANG, dipapar = 0;
     el.innerHTML = '<div class="susun-kerja"><div class="susun-muka"><canvas class="kanvas"></canvas><div class="susun-lapis"></div></div><div class="susun-alat"></div></div>';
     var k = $('canvas', el), lapis = $('.susun-lapis', el), alat = $('.susun-alat', el);
-    var contoh = function () { return { t: '0123456789abcdef0123456789abcdef', nama: nama, kelas: '5 CONTOH', butir: 'KOLEKSI HOBI', no: 'PKK/2026/0123', tarikh: '2026-12-24' }; };
+    var contoh = function () { return { t: '0123456789abcdef0123456789abcdef', nama: nama, kelas: '5 CONTOH', butir: 'KOLEKSI HOBI', ic: '150101149999', no: 'PKK/2026/0123', tarikh: '2026-12-24' }; };
     function lukis() {
       if (dipapar) return; dipapar = requestAnimationFrame(function () {
         dipapar = 0;
-        var lebih = J.lukis(k, imej, S, contoh(), { COORDINATOR: { nama: 'NAMA COORDINATOR', ttd: J.TTD_CONTOH }, PRINCIPAL: { nama: 'NAMA PRINCIPAL', ttd: J.TTD_CONTOH } }, Math.min(1500, imej.naturalWidth)), m = $('.susun-amaran', el);
+        var lebih = J.lukis(k, imej, S, contoh(), { COORDINATOR: { nama: 'NAMA PEMIMPIN UNIT', ttd: J.TTD_CONTOH }, PRINCIPAL: { nama: 'NAMA GURU BESAR', ttd: J.TTD_CONTOH } }, Math.min(1500, imej.naturalWidth)), m = $('.susun-amaran', el);
         var z = 297 / Math.max(imej.naturalWidth, imej.naturalHeight), qr = Math.min(S.qr.w * imej.naturalWidth, S.qr.h * imej.naturalHeight) * z;   // mm pada A4
         m.innerHTML = (lebih.length ? A.notis('amaran', 'Tidak muat dalam kotak: ' + lebih.map(function (n) { return J.MEDAN[n]; }).join(', ')) : '') + (qr < 16 ? A.notis('amaran', 'Kod QR terlalu kecil untuk diimbas selepas dicetak.') : '');
       });
@@ -53,7 +53,7 @@
     lapis.addEventListener('focusin', function (e) { var n = e.target.getAttribute('data-kotak'); if (n && n !== kini) { pilih(n); $('[data-kotak="' + n + '"]', lapis).focus(); } });
     alat.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return; var n = b.getAttribute('data-medan'), s = b.getAttribute('data-set'), v = b.getAttribute('data-v');
-      if (n) { if (!S[n]) { S[n] = Object.assign({}, S.tarikh, { y: { butir: 0.35, kelas: 0.53, namaC: 0.88, namaP: 0.88 }[n], x: { butir: 0.25, kelas: 0.35, namaC: 0.1, namaP: 0.65 }[n], w: { butir: 0.5, kelas: 0.3 }[n] || 0.25 }); had(S[n]); o.ubah(); } pilih(n); }
+      if (n) { if (!S[n]) { S[n] = Object.assign({}, S.tarikh, { y: { ic: 0.53, butir: 0.35, kelas: 0.57, namaC: 0.88, namaP: 0.88 }[n], x: { ic: 0.35, butir: 0.25, kelas: 0.35, namaC: 0.1, namaP: 0.65 }[n], w: { butir: 0.5, ic: 0.3, kelas: 0.3 }[n] || 0.25 }); had(S[n]); o.ubah(); } pilih(n); }
       else if (b.hasAttribute('data-buang-medan')) { delete S[kini]; o.ubah(); pilih('nama'); }
       else if (s === 'nama') { nama = v === 'p' ? PANJANG : BIASA; alatan(); lukis(); }
       else if (s) { if (s === 'bahasa') S.bahasa = v; else S[kini][s] = v; alatan(); ubah(); }

@@ -1,9 +1,9 @@
-/* /lulus: Coordinator Kokurikulum dan Principal.
+/* /lulus: Pemimpin Unit dan Guru Besar.
    Kali pertama: Kod Khas → password sendiri → nama & tandatangan. Selepas itu: semak, Lulus atau Tolak (banyak sekali gus). */
 (function () {
   'use strict';
   var A = window.Asas, J = window.Sijil, $ = A.$, esc = A.esc, app = $('#app');
-  var PERANAN = { COORDINATOR: 'Coordinator Kokurikulum', PRINCIPAL: 'Principal' };
+  var PERANAN = { COORDINATOR: 'Pemimpin Unit', PRINCIPAL: 'Guru Besar' };
   var sesi = A.ambil('pg_sesi'), peranan = '', aktif = false, D = null, pilih = {}, tolak = null, ubah = false, sibuk = false, mesej = '', garis = [], nama = '', laluanSah = '', teksDrive = '';
   try { peranan = localStorage.getItem('pg_peranan') || ''; } catch (e) { /* abaikan */ }
 
@@ -68,11 +68,11 @@
   function kumpulan() { var o = {}, l = []; D.menunggu.forEach(function (s) { var k = s.unit + ' · ' + s.lencana; if (!o[k]) { o[k] = []; l.push(k); } o[k].push(s); }); return l.map(function (k) { return [k, o[k]]; }); }
   function viewSenarai() {
     var k = D.kira, n = D.menunggu.length;
-    return '<div class="isi"><p id="drive" class="notis notis-baik" role="status"' + (teksDrive ? '' : ' hidden') + '>' + esc(teksDrive) + '</p><div class="tajuk"><div><h1>' + (n ? n + ' sijil menunggu kelulusan anda' : 'Tiada sijil menunggu') + '</h1><p class="nota"><span>' + (peranan === 'PRINCIPAL' ? 'Menunggu Coordinator: ' + k.coordinator : 'Menunggu Principal: ' + k.principal) + '</span> · <span>Siap: ' + k.siap + '</span>' + (k.ditolak ? ' · <span>Ditolak: ' + k.ditolak + '</span>' : '') + '</p></div>' +
-      '<div class="tindakan">' + (n ? '<button type="button" class="btn btn-garis" data-semua>' + (dipilih().length === n ? 'Buang pilihan' : 'Pilih semua') + '</button>' : '') + '<button type="button" class="btn btn-garis" data-segar>Muat semula</button></div></div>' +
-      (n ? '' : '<p class="kosong">' + (peranan === 'PRINCIPAL' ? 'Sijil baharu keluar di sini selepas Coordinator meluluskannya.' : 'Sijil baharu keluar di sini selepas Sir Akmal menghantarnya.') + '</p>') +
+    return '<div class="isi"><p id="drive" class="notis notis-baik" role="status"' + (teksDrive ? '' : ' hidden') + '>' + esc(teksDrive) + '</p><div class="tajuk"><div><h1>' + (n ? n + ' sijil menunggu kelulusan anda' : 'Tiada sijil menunggu') + '</h1><p class="nota"><span>' + (peranan === 'PRINCIPAL' ? 'Menunggu Pemimpin Unit: ' + k.coordinator : 'Menunggu Guru Besar: ' + k.principal) + '</span> · <span>Siap: ' + k.siap + '</span>' + (k.ditolak ? ' · <span>Ditolak: ' + k.ditolak + '</span>' : '') + '</p></div>' +
+      '<div class="tindakan">' + (n ? '<button type="button" class="btn btn-garis" data-semua>' + (dipilih().length === n ? 'Buang pilihan' : 'Pilih semua') + '</button>' : '') + '</div></div>' +
+      (n ? '' : '<p class="kosong">' + (peranan === 'PRINCIPAL' ? 'Sijil baharu keluar di sini selepas Pemimpin Unit meluluskannya.' : 'Sijil baharu keluar di sini selepas Sir Akmal menghantarnya.') + '</p>') +
       kumpulan().map(function (g) {
-        return '<section class="kumpulan"><h2 data-asal>' + esc(g[0]) + '</h2><ul class="baris">' + g[1].map(function (s) {
+        return '<section class="panel"><h2 data-asal>' + esc(g[0]) + '</h2><ul class="baris">' + g[1].map(function (s) {
           return '<li><label><input type="checkbox" data-t="' + s.t + '"' + (pilih[s.t] ? ' checked' : '') + '><span data-asal><strong>' + esc(s.nama) + '</strong><small>' + esc([s.butir, s.kelas, s.no, J.tarikh(s.tarikh, 'bm')].filter(Boolean).join(' · ')) + '</small></span></label><button type="button" class="btn btn-garis btn-kecil" data-lihat="' + s.t + '">Lihat</button></li>';
         }).join('') + '</ul></section>';
       }).join('') + '<p><button type="button" class="btn btn-teks" data-ttd-ubah>Tukar nama atau tandatangan</button></p><div id="bar"></div></div>';
@@ -84,7 +84,8 @@
       : '<div class="tindakan"><button type="button" class="btn btn-hijau btn-besar" data-lulus' + x + '>' + (sibuk ? 'Menyimpan…' : 'Lulus ' + n + ' sijil') + '</button><button type="button" class="btn btn-garis btn-besar" data-tolak' + x + '>Tolak</button></div>';
   }
   function render() {
-    app.innerHTML = flash() + (!sesi || !D ? viewMasuk() : perluTtd() ? viewTtd() : viewSenarai()) + (sesi && D ? '<p class="keluar"><button type="button" class="btn btn-teks" data-keluar>Log keluar</button></p>' : '');
+    A.akaun(!!(sesi && D));
+    app.innerHTML = flash() + (!sesi || !D ? viewMasuk() : perluTtd() ? viewTtd() : viewSenarai());
     sediaTtd(); kemasBar();
   }
   // Sijil penuh, dengan tandatangan yang akan dicetak. Sebelum / Seterusnya untuk semak satu demi satu.

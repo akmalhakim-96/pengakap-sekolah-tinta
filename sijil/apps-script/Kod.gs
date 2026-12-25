@@ -13,13 +13,13 @@
 const TZ = 'Asia/Kuala_Lumpur';
 const WEB = 'https://pengakap.sekolahtinta.my/sijil/';
 const NAMA_FOLDER = 'Sijil Pengakap Tinta';
-const PELULUS = { COORDINATOR: 'Coordinator Kokurikulum', PRINCIPAL: 'Principal' };
-const ST = { COORDINATOR: 'MENUNGGU COORDINATOR', PRINCIPAL: 'MENUNGGU PRINCIPAL', SIAP: 'SIAP', TOLAK: 'DITOLAK', BATAL: 'BATAL' };
+const PELULUS = { COORDINATOR: 'Pemimpin Unit', PRINCIPAL: 'Guru Besar' };
+const ST = { COORDINATOR: 'MENUNGGU PEMIMPIN UNIT', PRINCIPAL: 'MENUNGGU GURU BESAR', SIAP: 'SIAP', TOLAK: 'DITOLAK', BATAL: 'BATAL' };
 const LAJUR = {
   LENCANA: ['ID', 'UNIT', 'LENCANA', 'TEMPLATE'],
   TEMPLATE: ['ID', 'ID LENCANA', 'FAIL', 'LEBAR', 'TINGGI', 'SUSUN', 'DICIPTA'],
   SIJIL: ['TOKEN', 'NO SIJIL', 'ID LENCANA', 'UNIT', 'LENCANA', 'TEMPLATE', 'NAMA', 'KELAS', 'TARIKH', 'STATUS',
-    'COORDINATOR PADA', 'PRINCIPAL PADA', 'SEBAB', 'DICIPTA', 'KEPANDAIAN', 'FAIL DRIVE'],
+    'PEMIMPIN UNIT PADA', 'GURU BESAR PADA', 'SEBAB', 'DICIPTA', 'KEPANDAIAN', 'KAD PENGENALAN', 'FAIL DRIVE'],
   LOG: ['MASA', 'SIAPA', 'TINDAKAN', 'BUTIRAN']
 };
 const LENCANA_ASAL = [
@@ -29,6 +29,7 @@ const LENCANA_ASAL = [
   ['PM', 'Lencana Kepandaian (Perkhidmatan)'], ['PM', 'Lencana Kemajuan (Maju)'], ['PM', 'Lencana Kemajuan (Usaha)'], ['PM', 'Lencana Kemajuan (Jaya)']
 ];
 const HAD_JANA = 100;
+const VERSI = 2;   // naikkan bersama PERLU_VERSI (urus.js) bila web memerlukan kod baharu
 
 function prop_(k) { return String(PropertiesService.getScriptProperties().getProperty(k) || '').trim(); }
 function setProp_(k, v) { PropertiesService.getScriptProperties().setProperty(k, String(v)); }
@@ -99,11 +100,11 @@ function bacaTemplate_() {
 function bacaSijil_() {
   return baca_('SIJIL').map((r, i) => ({
     baris: i + 2, t: r[0], no: r[1], lid: r[2], unit: r[3], lencana: r[4], template: r[5], nama: r[6], kelas: r[7], tarikh: r[8],
-    status: r[9], coordinator: r[10], principal: r[11], sebab: r[12], dicipta: r[13], butir: r[14], fail: r[15]
+    status: r[9], coordinator: r[10], principal: r[11], sebab: r[12], dicipta: r[13], butir: r[14], ic: r[15], fail: r[16]
   })).filter(s => s.t);
 }
 function barisSijil_(s) {
-  return [s.t, s.no, s.lid, s.unit, s.lencana, s.template, s.nama, s.kelas, s.tarikh, s.status, s.coordinator || '', s.principal || '', s.sebab || '', s.dicipta, s.butir || '', s.fail || ''];
+  return [s.t, s.no, s.lid, s.unit, s.lencana, s.template, s.nama, s.kelas, s.tarikh, s.status, s.coordinator || '', s.principal || '', s.sebab || '', s.dicipta, s.butir || '', s.ic || '', s.fail || ''];
 }
 /** Tulis semula sijil yang berubah sahaja; kumpulan baris bersebelahan ditulis sekali gus. Dipanggil dalam kunci_. */
 function simpanSijil_(ubah) {
@@ -195,10 +196,10 @@ function jawab_(kerja) {
 }
 function doGet(e) {
   const p = (e && e.parameter) || {};
-  return jawab_(() => p.action === 'cari' ? cari_(p.q) : p.action === 'sijil' ? sijilAwam_(p.s) : p.action === 'pdf' ? pdfAwam_(p.s) : { ok: true, nama: 'Sijil Pengakap · Sekolah Tinta' });
+  return jawab_(() => p.action === 'cari' ? cari_(p.q) : p.action === 'sijil' ? sijilAwam_(p.s) : { ok: true, nama: 'Sijil Pengakap · Sekolah Tinta' });
 }
 const LALUAN_ADMIN = { urusData: () => urusData_(), padan: padan_, jana: jana_, betulkan: betulkan_, batal: batal_, templateSimpan: templateSimpan_, pelulusKod: pelulusKod_, pelulusEmel: pelulusEmel_ };
-const LALUAN = { lulusMasuk: lulusMasuk_, lulusAktif: lulusAktif_, lulusData: lulusData_, lulusTtd: lulusTtd_, lulusPutus: lulusPutus_, templateImej: templateImej_, sijilFail: sijilFail_, tukarRahsia: tukarRahsia_ };
+const LALUAN = { lulusMasuk: lulusMasuk_, lulusAktif: lulusAktif_, lulusData: lulusData_, lulusTtd: lulusTtd_, lulusPutus: lulusPutus_, templateImej: templateImej_, sijilFail: sijilFail_, tukarRahsia: tukarRahsia_, pdf: pdfAwam_ };
 function doPost(e) {
   return jawab_(() => {
     let b;
@@ -265,15 +266,18 @@ function sijilAwam_(t) {
   const c = cap_([s]);
   return { sah: true, sijil: Object.assign(kad_(s), { nama: s.nama, kelas: s.kelas }), oleh: Object.keys(PELULUS).map(p => c[capId_(s, p)].nama) };
 }
-function pdfAwam_(t) {
-  const s = satuSijil_(t);
+/** PDF mengandungi no. kad pengenalan, jadi hanya diberi kepada orang yang sudah mengetahuinya. Cubaan salah dihadkan bagi setiap sijil. */
+function pdfAwam_(b) {
+  const s = satuSijil_(b.s);
   if (!s || s.status !== ST.SIAP) throw ralat_('Sijil ini tidak sah atau belum siap.');
+  const gagal = hadCubaan_('PDF_' + s.t.slice(0, 16));
+  if (!s.ic || icBersih_(b.ic) !== s.ic) { gagal(); throw ralat_('No. kad pengenalan tidak sepadan dengan sijil ini.'); }
   if (!s.fail) throw ralat_('PDF sijil sedang disediakan. Cuba lagi sebentar.');
   return { ok: true, nama: namaFail_(s), pdf: failB64_(s.fail) };
 }
 
 // ===== 6. TEMPLATE =====
-const MEDAN_WAJIB = ['nama', 'no', 'tarikh', 'ttdC', 'ttdP', 'qr'], MEDAN_PILIHAN = ['butir', 'kelas', 'namaC', 'namaP'];
+const MEDAN_WAJIB = ['nama', 'no', 'tarikh', 'ttdC', 'ttdP', 'qr'], MEDAN_PILIHAN = ['ic', 'butir', 'kelas', 'namaC', 'namaP'];
 /** Kedudukan kotak dalam pecahan (0–1) lebar & tinggi muka surat; saiz tulisan dalam pecahan tinggi. */
 function susunSah_(x) {
   const o = {}, n = (v, a, b) => { v = Number(v); if (!(v >= a && v <= b)) throw ralat_('Susunan template tidak sah.'); return Math.round(v * 1e5) / 1e5; };
@@ -324,13 +328,13 @@ function templateUntuk_(senarai) {
 }
 
 // ===== 7. JANA & URUS (Sir) =====
-function keluar_(s) { return { t: s.t, no: s.no, lid: s.lid, unit: s.unit, lencana: s.lencana, template: s.template, nama: s.nama, kelas: s.kelas, butir: s.butir, tarikh: s.tarikh, cap: { COORDINATOR: capId_(s, 'COORDINATOR'), PRINCIPAL: capId_(s, 'PRINCIPAL') } }; }
+function keluar_(s) { return { t: s.t, no: s.no, lid: s.lid, unit: s.unit, lencana: s.lencana, template: s.template, nama: s.nama, kelas: s.kelas, butir: s.butir, ic: s.ic, tarikh: s.tarikh, cap: { COORDINATOR: capId_(s, 'COORDINATOR'), PRINCIPAL: capId_(s, 'PRINCIPAL') } }; }
 function urusData_() {
   const semua = bacaSijil_(), T = bacaTemplate_(), pl = {};
   let murid = [], ralatMurid = '';
   try { murid = murid_().map(m => [m.nama, m.kelas]); } catch (e) { ralatMurid = e.message; }
   Object.keys(PELULUS).forEach(p => { const o = bacaPelulus_(p); pl[p] = { nama: prop_('NAMA_' + p), ttd: o.ttd || '', aktif: !!o.hash, kod: !!o.kod && Date.now() < o.tamat, emel: prop_('EMEL_' + p) }; });
-  return { ok: true, lencana: bacaLencana_().map(l => ({ id: l.id, unit: l.unit, nama: l.nama, template: T[l.template] ? l.template : '', butir: perluButir_(l, T) })),
+  return { ok: true, versi: VERSI, lencana: bacaLencana_().map(l => ({ id: l.id, unit: l.unit, nama: l.nama, template: T[l.template] ? l.template : '', butir: perluButir_(l, T) })),
     template: templateUntuk_(semua.concat(bacaLencana_())), sijil: semua.map(s => Object.assign(keluar_(s), { status: s.status, sebab: s.sebab, drive: !!s.fail })),
     cap: cap_(semua), pelulus: pl, murid: murid, ralatMurid: ralatMurid, folder: prop_('FOLDER') ? 'https://drive.google.com/drive/folders/' + prop_('FOLDER') : '' };
 }
@@ -343,6 +347,7 @@ function tarikhSah_(t) {
 function semakBaris_(x, lid, semua, M, kecuali, perlu) {
   if (!M[x.nama + '|' + x.kelas]) return { jenis: 'nama', mesej: 'Pilih nama daripada master list.' };
   if (!/^[A-Z0-9][A-Z0-9 .\/()\-]{0,39}$/.test(x.no)) return { jenis: 'no', mesej: x.no ? 'No. sijil hanya huruf, nombor dan / - . ( ).' : 'Isi no. sijil.' };
+  if (!icSah_(x.ic)) return { jenis: 'ic', mesej: x.ic ? 'Kad pengenalan mesti 12 digit (atau no. pasport).' : 'Isi no. kad pengenalan.' };
   if (perlu && !x.butir) return { jenis: 'butir', mesej: 'Isi nama kepandaian.' };
   const aktif = semua.filter(s => s.t !== kecuali && s.status !== ST.BATAL && s.lid === lid), no = aktif.filter(s => s.no === x.no)[0];
   if (no) return { jenis: 'no', mesej: 'No. sijil ini sudah digunakan untuk ' + no.nama + '.' };
@@ -351,7 +356,10 @@ function semakBaris_(x, lid, semua, M, kecuali, perlu) {
   return null;
 }
 function petaMurid_() { const M = {}; murid_(true).forEach(m => { M[m.nama + '|' + m.kelas] = 1; M['#' + m.nama] = (M['#' + m.nama] || 0) + 1; }); return M; }
-function barisMasuk_(x) { return { nama: bersih_(x && x.nama), kelas: bersih_(x && x.kelas), no: bersih_(x && x.no), ulang: !!(x && x.ulang), butir: teks_(x && x.butir, 60).toUpperCase(), tarikh: String((x && x.tarikh) || '') }; }
+function barisMasuk_(x) { return { nama: bersih_(x && x.nama), kelas: bersih_(x && x.kelas), no: bersih_(x && x.no), ulang: !!(x && x.ulang), butir: teks_(x && x.butir, 60).toUpperCase(), ic: icBersih_(x && x.ic), tarikh: String((x && x.tarikh) || '') }; }
+/** MyKad/MyKid: 12 digit tanpa sengkang. Pasport: huruf dan nombor. */
+function icBersih_(s) { return bersih_(s).replace(/[\s\-]/g, ''); }
+function icSah_(s) { return /^\d+$/.test(s) ? s.length === 12 : /^[A-Z0-9]{6,15}$/.test(s) && /\d/.test(s); }
 /** Lencana Kepandaian perlu nama kepandaian (cth. KOLEKSI HOBI); juga mana-mana template yang ada kotak itu. */
 function perluButir_(l, T) { const t = T[l.template]; return /KEPANDAIAN/i.test(l.nama) || !!(t && t.susun.butir); }
 /** Jana sijil: semua baris mesti betul, jika tidak tiada satu pun disimpan (supaya senarai tidak separuh jalan). */
@@ -371,13 +379,13 @@ function jana_(b) {
       if (!perlu) x.butir = '';
       const r = semakBaris_(x, lc.id, semua.concat(baru), M, '', perlu);
       if (r) { salah.push(Object.assign({ i: i }, r)); return; }
-      baru.push({ t: token32_(), no: x.no, lid: lc.id, unit: lc.unit, lencana: lc.nama, template: lc.template, nama: x.nama, kelas: x.kelas, tarikh: tk, status: ST.COORDINATOR, dicipta: kini, butir: x.butir });
+      baru.push({ t: token32_(), no: x.no, lid: lc.id, unit: lc.unit, lencana: lc.nama, template: lc.template, nama: x.nama, kelas: x.kelas, tarikh: tk, status: ST.COORDINATOR, dicipta: kini, butir: x.butir, ic: x.ic });
     });
     if (salah.length) return { ok: false, salah: salah };
     tambah_('SIJIL', baru.map(barisSijil_));
     setProp_('NOTIS_COORDINATOR', '1');
     log_('ADMIN', 'Jana sijil', lc.unit + ' ' + lc.nama + ': ' + baru.length + ' sijil');
-    return { ok: true, bil: baru.length, mesej: baru.length + ' sijil dihantar kepada Coordinator Kokurikulum.' };
+    return { ok: true, bil: baru.length, mesej: baru.length + ' sijil dihantar kepada Pemimpin Unit.' };
   });
 }
 /** Sijil yang ditolak: betulkan dan hantar semula. Guna template terkini lencana itu; kelulusan bermula semula. */
@@ -390,12 +398,12 @@ function betulkan_(b) {
     if (!perlu) x.butir = '';
     const r = semakBaris_(x, s.lid, semua, M, s.t, perlu);
     if (r) return { ok: false, salah: [Object.assign({ i: 0 }, r)] };
-    Object.assign(s, { nama: x.nama, kelas: x.kelas, no: x.no, butir: x.butir, tarikh: tarikh, status: ST.COORDINATOR, coordinator: '', principal: '', sebab: '' });
+    Object.assign(s, { nama: x.nama, kelas: x.kelas, no: x.no, butir: x.butir, ic: x.ic, tarikh: tarikh, status: ST.COORDINATOR, coordinator: '', principal: '', sebab: '' });
     if (lc && lc.template) { s.template = lc.template; s.lencana = lc.nama; }
     simpanSijil_([s]);
     setProp_('NOTIS_COORDINATOR', '1');
     log_('ADMIN', 'Betulkan sijil', s.no);
-    return { ok: true, mesej: 'Sijil dihantar semula kepada Coordinator Kokurikulum.' };
+    return { ok: true, mesej: 'Sijil dihantar semula kepada Pemimpin Unit.' };
   });
 }
 function batal_(b) {
@@ -529,7 +537,7 @@ function lulusPutus_(b) {
     return kena.length;
   });
   if (!lulus) setProp_('NOTIS_ADMIN', '1'); else if (p === 'COORDINATOR') setProp_('NOTIS_PRINCIPAL', '1');
-  return { ok: true, bil: bil, mesej: bil + ' sijil ' + (!lulus ? 'ditolak. Sir Akmal akan membetulkannya.' : p === 'PRINCIPAL' ? 'diluluskan dan terus masuk ke rekod murid.' : 'diluluskan. Kini menunggu Principal.') };
+  return { ok: true, bil: bil, mesej: bil + ' sijil ' + (!lulus ? 'ditolak. Sir Akmal akan membetulkannya.' : p === 'PRINCIPAL' ? 'diluluskan dan terus masuk ke rekod murid.' : 'diluluskan. Kini menunggu Guru Besar.') };
 }
 
 // ===== 9. DRIVE: "Sijil Pengakap Tinta" / Template, Sijil / <kelas> (peribadi, jangan kongsi) =====

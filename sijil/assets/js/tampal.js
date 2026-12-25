@@ -1,4 +1,4 @@
-/* Baca tampalan dari Excel / Google Sheets → [{nama, no, tarikh, butir}]. Mengenali susunan Sheet "NO SIJIL PENGAKAP":
+/* Baca tampalan dari Excel / Google Sheets → [{nama, no, tarikh, butir}]. Kad pengenalan dikenal pasti sendiri (→ ic). Mengenali susunan Sheet "NO SIJIL PENGAKAP":
    NO | NAMA | TARIKH LULUS | NO SIJIL | (LENCANA) | KELUAR SIJIL, dengan atau tanpa baris tajuk. Baris tanpa nama diabaikan. */
 (function (root) {
   'use strict';
@@ -13,7 +13,8 @@
     if (!m || !(b >= 1 && b <= 12) || !(h >= 1 && h <= 31)) return '';
     return (t.length === 2 ? '20' + t : t) + '-' + dua(b) + '-' + dua(h);
   }
-  function angka(s) { return /\d/.test(s) && !bacaTarikh(s) && !/^\d{1,2} [A-Z]+$/i.test(s); }   // "2 MAKER" ialah kelas
+  function angka(s) { return /\d/.test(s) && !bacaTarikh(s) && !kad(s) && !/^\d{1,2} [A-Z]+$/i.test(s); }   // "2 MAKER" ialah kelas
+  function kad(s) { return /^\d{6}[- ]?\d{2}[- ]?\d{4}$/.test(s) || /^\d{11}$/.test(s); }   // 11 digit: Excel membuang sifar di depan
   function perkataan(s) { return /[A-Za-z]{3}/.test(s) && !/\d/.test(s); }
   function bacaTampal(teks) {
     var baris = String(teks || '').split(/\r?\n/).map(function (b) {
@@ -21,15 +22,15 @@
       return b.split(pisah).map(function (x) { return x.replace(/^\s*"|"\s*$/g, '').replace(/\s+/g, ' ').trim(); });
     }).filter(function (l) { return l.some(Boolean); }), ada = function (r) { return r.nama; };
     if (baris.length && baris[0].some(function (x) { return /^(NAMA|NAME)( (MURID|PENUH|STUDENT))?$/i.test(x); })) {
-      var h = baris.shift(), cari = function (re) { return h.findIndex(function (x) { return re.test(x); }); }, iNama = cari(/^(NAMA|NAME)\b/i), iNo = cari(/^(NO|NOMBOR)\b.*(SIJIL|SIRI|CERT)/i), iTk = cari(/^(TARIKH|DATE)/i), iBt = cari(/^(LENCANA|KEPANDAIAN|NAMA KEPANDAIAN)/i);
-      if (iNo < 0) iNo = h.findIndex(function (x, i) { return /^(NO|NOMBOR)\b/i.test(x) && i > iNama; });
-      return baris.map(function (l) { return { nama: l[iNama] || '', no: l[iNo] || '', tarikh: bacaTarikh(l[iTk]), butir: l[iBt] || '' }; }).filter(ada);
+      var h = baris.shift(), cari = function (re) { return h.findIndex(function (x) { return re.test(x); }); }, iNama = cari(/^(NAMA|NAME)\b/i), iNo = cari(/^(NO|NOMBOR)\b.*(SIJIL|SIRI|CERT)/i), iTk = cari(/^(TARIKH|DATE)/i), iIc = cari(/^(NO\.? ?)?(IC|K\/?P|KAD PENGENALAN|MY ?KID|MY ?KAD|PASPORT)\b/i), iBt = cari(/^(LENCANA|KEPANDAIAN|NAMA KEPANDAIAN)/i);
+      if (iNo < 0) iNo = h.findIndex(function (x, i) { return /^(NO|NOMBOR)\b/i.test(x) && i > iNama && i !== iIc; });
+      return baris.map(function (l) { return { nama: l[iNama] || '', no: l[iNo] || '', tarikh: bacaTarikh(l[iTk]), butir: l[iBt] || '', ic: l[iIc] || '' }; }).filter(ada);
     }
     // Lajur Bil.: nombor berturutan di lajur pertama, dan ada no. sijil di lajur lain
     if (baris.length && baris.every(function (l, i) { return /^\d+\.?$/.test(l[0]) && parseInt(l[0], 10) === parseInt(baris[0][0], 10) + i && l.slice(1).some(function (x) { return angka(x); }); })) baris = baris.map(function (l) { return l.slice(1); });
     return baris.map(function (l) {
       var iNama = l.findIndex(perkataan), no = l.filter(angka), tk = l.map(bacaTarikh).filter(Boolean), bt = l.filter(function (x, i) { return i > iNama && perkataan(x); });
-      return { nama: iNama < 0 ? '' : l[iNama], no: no.length ? no[no.length - 1] : '', tarikh: tk[0] || '', butir: bt[0] || '' };
+      return { nama: iNama < 0 ? '' : l[iNama], no: no.length ? no[no.length - 1] : '', tarikh: tk[0] || '', butir: bt[0] || '', ic: l.filter(kad)[0] || '' };
     }).filter(ada);
   }
   root.bacaTampal = bacaTampal; root.bacaTarikhTampal = bacaTarikh;

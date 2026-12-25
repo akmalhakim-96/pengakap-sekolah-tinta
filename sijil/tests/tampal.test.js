@@ -19,3 +19,8 @@ test('kepandaian: nama lencana dibaca', () => {
   P('NO\tNAMA\tTARIKH LULUS\tNO SIJIL\tLENCANA\tKELUAR SIJIL\tCATATAN\n' + isi, x); P(isi, x);
 });
 test('tarikh pelbagai bentuk', () => A.deepEqual(['2026-3-4', '4.3.26', '4 Mac 2026', '4 March 2026', '4 Ogos 2026', '45/13/2026', 'BHA115/26-001', ''].map(bacaTarikhTampal), ['2026-03-04', '2026-03-04', '2026-03-04', '2026-03-04', '2026-08-04', '', '', '']));
+test('kad pengenalan dikenal pasti, dengan dan tanpa tajuk', () => {
+  const I = (t, x) => A.deepEqual(bacaTampal(t).map(r => [r.nama, r.ic, r.no, r.tarikh]), x), x = [['ALI BIN CONTOH', '000000-00-0001', 'BHA115/26-001', '2026-01-15']];
+  I('NO\tNAMA\tKAD PENGENALAN\tNO SIJIL\tTARIKH LULUS\n1\tALI BIN CONTOH\t000000-00-0001\tBHA115/26-001\t15 JANUARI 2026', x); I('Nama\tNo. IC\tNo\tTarikh\nALI BIN CONTOH\t000000-00-0001\tBHA115/26-001\t15/1/2026', x);
+  I('ALI BIN CONTOH\t000000-00-0001\tBHA115/26-001\t15 JANUARI 2026', x); I('ALI\t10101140001\tA1', [['ALI', '10101140001', 'A1', '']]);
+});
