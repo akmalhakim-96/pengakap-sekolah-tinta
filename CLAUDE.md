@@ -15,3 +15,7 @@ Gambar aktiviti dalam Drive sahaja.
 - Reka bentuk: warna seragam (Emerald Sea, Aspen Green), biru tua, emas; jalur corak skaf; papan tanda laluan; peta laluan lencana.
 - Tarikh dalam Sheet disimpan sebagai teks hari/bulan/tahun.
 - Halaman ditulis terus dalam HTML (tiada langkah binaan). Kepala/kaki: assets/js/kerangka.js. Logik + ujian: assets/js/logik.js, `npm test`.
+
+## Folder `sijil/`
+Sistem sijil Pengakap (`/sijil`) ialah projek berasingan dengan CLAUDE.md, ujian dan reka bentuk sendiri. Jangan ubah dari laman utama.
+`CNAME` di akar repo dikongsi oleh kedua-duanya.
