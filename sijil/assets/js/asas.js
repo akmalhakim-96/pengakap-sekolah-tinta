@@ -42,6 +42,7 @@
   var IKON = {
     segar: '<path d="M20 11a8 8 0 1 0-2.3 6.2M20 5v6h-6"/>', keluar: '<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 8l-4 4 4 4M6 12h9"/>',
     jana: '<path d="M6 3h9l4 4v14H6zM15 3v4h4M12.5 11v6M9.5 14h6"/>', senarai: '<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>', template: '<rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><path d="M7 9h10M8.5 12.5h7M7 16h3M14.5 16H17"/>',
+    muatnaik: '<path d="M12 16V5M7.500 9.500 12 5l4.500 4.500M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/>',
     pelulus: '<circle cx="12" cy="8.5" r="5"/><path d="m9 13-1.5 8 4.5-2.5 4.500 2.500L15 13M10 8.500l1.500 1.500 2.500-3"/>', password: '<rect x="5" y="10.500" width="14" height="10" rx="2"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500M12 14.500v2"/>'
   };
   function ikon(n) { return '<svg class="ikon" viewBox="0 0 24 24" aria-hidden="true">' + IKON[n] + '</svg>'; }

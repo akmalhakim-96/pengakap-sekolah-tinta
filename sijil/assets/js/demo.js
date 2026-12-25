@@ -34,7 +34,7 @@
   }
   function isi() {   // beberapa sijil permulaan melalui API sebenar
     var J = window.Sijil, post = function (b) { var r = m.post(Object.assign({ kod: 'contoh-admin' }, b)); if (r.ralat || r.salah) throw new Error(r.ralat || JSON.stringify(r.salah)); return r; }, sesi = {};
-    [['L01', 1240, 1754, 'PENGAKAP KANAK-KANAK', 'Lencana Keahlian', '#0F6B43'], ['L06', 1754, 1240, 'PENGAKAP KANAK-KANAK', 'Lencana Keris Gangsa', '#7A4A12'], ['L09', 1754, 1240, 'PENGAKAP MUDA', 'Lencana Keahlian', '#0F3D6B']].forEach(function (x) {
+    [['L01', 1240, 1754, 'PENGAKAP KANAK-KANAK', 'Lencana Keahlian', '#0F6B43'], ['L04', 1754, 1240, 'PENGAKAP KANAK-KANAK', 'Lencana Koleksi Hobi', '#7A4A12'], ['L25', 1754, 1240, 'PENGAKAP MUDA', 'Lencana Keahlian', '#0F3D6B']].forEach(function (x) {
       post({ action: 'templateSimpan', lencana: x[0], imej: templat(x[1], x[2], x[3], x[4], x[5]), lebar: x[1], tinggi: x[2], susun: J.asal() });
     });
     [['COORDINATOR', 'PEMIMPIN UNIT REKAAN'], ['PRINCIPAL', 'GURU BESAR REKAAN']].forEach(function (p) {
@@ -45,13 +45,13 @@
     var jana = function (l, t, s) { post({ action: 'jana', lencana: l, tarikh: t, senarai: s.map(function (x) { return { nama: x[0], kelas: x[1], no: x[2], ic: icRekaan(x[0]) }; }) }); };
     var lulus = function (p) { post({ action: 'lulusPutus', sesi: sesi[p], tindakan: 'LULUS', t: post({ action: 'lulusData', sesi: sesi[p] }).menunggu.map(function (s) { return s.t; }) }); };
     jana('L01', '2026-03-14', [['ADAM BIN CONTOH', '3 CONTOH', 'C-0001'], ['MUHAMMAD AFIQ ZULKARNAIN BIN MUHAMMAD HAFIZUDDIN REKAAN', '5 CONTOH', 'C-0002'], ['SITI SENAMA BINTI REKAAN', '5 CONTOH', 'C-0003']]);
-    jana('L06', '2026-10-24', [['ADAM BIN CONTOH', '3 CONTOH', 'KG-0107']]);
+    jana('L04', '2026-10-24', [['ADAM BIN CONTOH', '3 CONTOH', 'KH-0107']]);
     lulus('COORDINATOR'); lulus('PRINCIPAL');
     var d = post({ action: 'lulusData', sesi: sesi.PRINCIPAL });
     var siap = J.keDrive({ senarai: function () { return d.simpan; }, template: function () { return d.template; }, cap: function () { return d.cap; }, papar: function () {},
       ambil: function (id) { return Promise.resolve(post({ action: 'templateImej', id: id })); }, hantar: function (t, pdf) { return Promise.resolve(post({ action: 'sijilFail', t: t, pdf: pdf })); } })();
     return siap.then(function () {
-      jana('L09', '2026-11-07', [['LUQMAN BIN SAMPEL', '2 REKAAN', 'PM-0031'], ['HANNAH BINTI SAMPEL', '4 CONTOH', 'PM-0032']]); lulus('COORDINATOR');
+      jana('L25', '2026-11-07', [['LUQMAN BIN SAMPEL', '2 REKAAN', 'PM-0031'], ['HANNAH BINTI SAMPEL', '4 CONTOH', 'PM-0032']]); lulus('COORDINATOR');
       jana('L01', '2026-11-28', [['ZAYD BIN UJIAN', '3 CONTOH', 'C-0004'], ['SOFEA BINTI UJIAN', '2 REKAAN', 'C-0005'], ['MARYAM BINTI UJIAN', '5 CONTOH', 'C-0006']]);
       var w = post({ action: 'lulusData', sesi: sesi.COORDINATOR }).menunggu[2]; post({ action: 'lulusPutus', sesi: sesi.COORDINATOR, tindakan: 'TOLAK', t: [w.t], sebab: 'No. sijil tidak sama dengan senarai' });
     });

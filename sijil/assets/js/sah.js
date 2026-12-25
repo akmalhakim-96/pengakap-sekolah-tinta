@@ -7,7 +7,7 @@
   function salah(tajuk, isi) { $('#sah').innerHTML = '<div class="cap cap-tidak" role="alert"><span aria-hidden="true">✕</span><div><h1>' + esc(tajuk) + '</h1><p>' + esc(isi) + '</p></div></div>' + LAIN; }
   function papar(r) {
     var s = r.sijil, b = function (a, v, asal) { return v ? '<div><dt>' + a + '</dt><dd' + (asal ? ' data-asal' : '') + '>' + esc(v) + '</dd></div>' : ''; };
-    $('#sah').innerHTML = '<div class="cap cap-sah" role="status"><span aria-hidden="true">✓</span><div><h1>Sijil sah</h1><p>Disahkan oleh Sekolah Tinta</p></div></div>' +
+    $('#sah').innerHTML = '<div class="cap cap-sah" role="status"><span aria-hidden="true">✓</span><div><h1>Sijil sah</h1><p>' + (r.luar ? 'Dikeluarkan pihak Pengakap, disimpan dalam rekod Sekolah Tinta' : 'Disahkan oleh Sekolah Tinta') + '</p></div></div>' +
       '<dl class="butir">' + b('Nama', s.nama, 1) + b('Lencana', s.lencana + (s.butir ? ' · ' + s.butir : ''), 1) + b('Unit', { PKK: 'Pengakap Kanak-Kanak', PM: 'Pengakap Muda' }[s.unit] || s.unit, 1) + b('Kelas', s.kelas, 1) + b('No. sijil', s.no, 1) + b('Tarikh', J.tarikh(s.tarikh, 'bm')) + b('Diluluskan oleh', r.oleh.filter(Boolean).join(' & '), 1) + '</dl>' +
       (s.sedia ? '<form id="buka" class="kad-buka"><h2>Buka sijil</h2><p class="nota">Sijil mengandungi no. kad pengenalan murid. Isi no. itu untuk membuka dan memuat turunnya.</p><label for="ic">No. kad pengenalan atau pasport murid</label><div class="baris-buka"><input id="ic" autocomplete="off" spellcheck="false" required><button class="btn btn-hijau" type="submit">Buka sijil</button></div></form>' : '<p class="notis notis-amaran">PDF sedang disediakan</p>') +
       '<div id="sijil-imej"></div><div id="mesej" role="status"></div><div class="tindakan">' + LAIN + '</div>';

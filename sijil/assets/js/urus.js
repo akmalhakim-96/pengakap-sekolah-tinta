@@ -2,13 +2,13 @@
 (function () {
   'use strict';
   var A = window.Asas, J = window.Sijil, $ = A.$, esc = A.esc, app = $('#app');
-  var TAB = { jana: 'Jana sijil', senarai: 'Senarai', template: 'Template', pelulus: 'Pelulus', password: 'Password' };
+  var TAB = { jana: 'Jana sijil', muatnaik: 'Muat naik sijil', senarai: 'Senarai', template: 'Template', pelulus: 'Pelulus', password: 'Password' };
   var TAJUK = {
-    jana: ['Jana sijil', 'Pilih lencana, masukkan nama, kad pengenalan dan no. sijil, kemudian hantar untuk kelulusan.'], senarai: ['Senarai sijil', 'Semua sijil dan status kelulusannya.'],
+    jana: ['Jana sijil', 'Pilih lencana, masukkan nama, kad pengenalan dan no. sijil, kemudian hantar untuk kelulusan.'], muatnaik: ['Muat naik sijil', 'Untuk sijil yang dikeluarkan pihak Pengakap. Terus masuk ke rekod murid tanpa kelulusan.'], senarai: ['Senarai sijil', 'Semua sijil dan status kelulusannya.'],
     template: ['Template sijil', 'Sediakan sekali sahaja. Selepas itu sijil dijana dengan data murid sahaja.'], pelulus: ['Pelulus', 'Sijil diluluskan oleh Pemimpin Unit dahulu, kemudian Guru Besar.'],
     password: ['Password', 'Tukar kod admin dan God Master.']
   };
-  var PERLU_VERSI = 2;
+  var PERLU_VERSI = 3;
   var STATUS = { 'MENUNGGU PEMIMPIN UNIT': 'Menunggu Pemimpin Unit', 'MENUNGGU GURU BESAR': 'Menunggu Guru Besar', SIAP: 'Siap', DITOLAK: 'Ditolak', BATAL: 'Dibatalkan' };
   var PERANAN = { COORDINATOR: 'Pemimpin Unit', PRINCIPAL: 'Guru Besar' };
   var kod = A.ambil('pg_kod'), D = null, tab = 'jana', mesej = '', sibuk = '', teksDrive = '';
@@ -33,14 +33,15 @@
   }
 
   // ---------- JANA ----------
-  function pilihanLencana(v, kosong) {
-    var u = {}; D.lencana.forEach(function (l) { (u[l.unit] = u[l.unit] || []).push(l); });
-    return '<option value="">' + kosong + '</option>' + Object.keys(u).map(function (k) { return '<optgroup label="' + esc(k) + '">' + u[k].map(function (l) { return '<option data-asal value="' + esc(l.id) + '"' + (l.id === v ? ' selected' : '') + '>' + esc(l.unit + ' · ' + l.nama) + (l.template ? '' : ' (–)') + '</option>'; }).join('') + '</optgroup>'; }).join('');
+  /** luar: true = sijil luar sahaja, false = bertemplate sahaja, tiada = semua */
+  function pilihanLencana(v, kosong, luar) {
+    var u = {}; D.lencana.filter(function (l) { return luar === undefined || !!l.luar === luar; }).forEach(function (l) { (u[l.unit] = u[l.unit] || []).push(l); });
+    return '<option value="">' + kosong + '</option>' + Object.keys(u).map(function (k) { return '<optgroup label="' + esc(k) + '">' + u[k].map(function (l) { return '<option data-asal value="' + esc(l.id) + '"' + (l.id === v ? ' selected' : '') + '>' + esc(l.unit + ' · ' + l.nama) + (l.template || l.luar ? '' : ' (–)') + '</option>'; }).join('') + '</optgroup>'; }).join('');
   }
   function viewJana() {
     if (lapuk()) return '';
     var l = lencana(G.lencana), ada = l && l.template, n = G.baris.length;
-    return (D.ralatMurid ? A.notis('salah', D.ralatMurid) : '') + '<section class="panel"><h2 class="langkah"><b>1</b><span>Lencana dan tarikh</span></h2><div class="borang-jana"><div><label for="g-lencana">Lencana</label><select id="g-lencana">' + pilihanLencana(G.lencana, 'Pilih lencana') + '</select></div><div><label for="g-tarikh">Tarikh pada sijil</label><input id="g-tarikh" type="date" value="' + esc(G.tarikh) + '"></div></div>' +
+    return (D.ralatMurid ? A.notis('salah', D.ralatMurid) : '') + '<section class="panel"><h2 class="langkah"><b>1</b><span>Lencana dan tarikh</span></h2><div class="borang-jana"><div><label for="g-lencana">Lencana</label><select id="g-lencana">' + pilihanLencana(G.lencana, 'Pilih lencana', false) + '</select></div><div><label for="g-tarikh">Tarikh pada sijil</label><input id="g-tarikh" type="date" value="' + esc(G.tarikh) + '"></div></div>' +
       (l && !ada ? '<div class="notis notis-amaran"><span>Lencana ini belum ada template.</span> <button type="button" class="btn btn-garis btn-kecil" data-edit="' + esc(l.id) + '">Sediakan template</button></div>' : '') + '</section>' +
       (ada ? '<section class="panel"><h2 class="langkah"><b>2</b><span>Masukkan murid</span></h2><div class="segmen" role="group"><button type="button" data-cara="tampal" aria-pressed="' + (G.cara === 'tampal') + '">Tampal dari Excel</button><button type="button" data-cara="satu" aria-pressed="' + (G.cara === 'satu') + '">Seorang</button></div>' +
         (G.cara === 'tampal' ? '<form id="f-tampal"><label for="g-teks" class="nota">Salin terus dari Excel atau Google Sheet: nama, kad pengenalan, no. sijil dan tarikh lulus dikenal pasti sendiri.</label><textarea id="g-teks" rows="5" spellcheck="false" placeholder="NAMA&#9;KAD PENGENALAN&#9;NO SIJIL&#9;TARIKH LULUS">' + esc(G.teks) + '</textarea><button class="btn btn-hijau" type="submit"' + (sibuk ? ' disabled' : '') + '>' + (sibuk === 'padan' ? 'Menyemak…' : 'Semak nama') + '</button></form>'
@@ -101,6 +102,37 @@
     }).catch(salah);
   }
 
+  // ---------- MUAT NAIK SIJIL LUAR ----------
+  function viewMuatNaik() {
+    if (lapuk()) return '';
+    return '<form class="panel" id="f-luar"><div class="borang-jana"><div><label for="l-lencana">Lencana</label><select id="l-lencana" required>' + pilihanLencana('', 'Pilih lencana', true) + '</select></div><div><label for="l-tarikh">Tarikh sijil</label><input id="l-tarikh" type="date" value="' + hariIni() + '" required></div></div>' +
+      '<div class="borang-jana"><div><label for="l-nama">Nama murid</label><input id="l-nama" list="murid3" autocomplete="off" spellcheck="false" placeholder="Taip atau pilih nama murid" required><datalist id="murid3">' + D.murid.map(function (m) { return '<option value="' + esc(m[0]) + '">' + esc(m[1]) + '</option>'; }).join('') + '</datalist></div><div><label for="l-kelas">Kelas</label><select id="l-kelas" required></select></div></div>' +
+      '<div class="borang-jana sama"><div><label for="l-ic">Kad pengenalan</label><input id="l-ic" autocomplete="off" spellcheck="false" required></div><div><label for="l-no">No. sijil (jika ada)</label><input id="l-no" autocomplete="off" spellcheck="false"></div></div>' +
+      '<label class="letak"><input id="l-fail" type="file" accept=".pdf,image/jpeg,image/png,image/webp"><strong>Pilih gambar atau PDF sijil</strong><span>Tangkap layar pun boleh. Boleh juga tampal dengan Ctrl+V.</span></label><div id="l-pra"></div><div id="l-mesej"></div><button class="btn btn-emas btn-besar" type="submit" disabled>Simpan ke rekod murid</button></form>';
+  }
+  var LUAR = null;   // {pdf, kanvas}
+  function luarKelas() {
+    var n = $('#l-nama').value.replace(/\s+/g, ' ').trim().toUpperCase(), l = D.murid.filter(function (m) { return m[0] === n; });
+    $('#l-kelas').innerHTML = l.map(function (m) { return '<option data-asal>' + esc(m[1]) + '</option>'; }).join('');
+    if (l.length === 1 && !$('#l-ic').value) $('#l-ic').value = J.ic(icLama({ nama: n }));
+  }
+  function luarFail(f) {
+    var b = $('#f-luar [type=submit]'), p = $('#l-pra'); LUAR = null; b.disabled = true; $('#l-mesej').innerHTML = ''; p.innerHTML = '<p class="nota">Membaca fail…</p>';
+    J.failKePDF(f).then(function (r) { if (!$('#l-pra')) return; LUAR = r; r.kanvas.className = 'kanvas'; p.innerHTML = ''; p.appendChild(r.kanvas); b.disabled = false; }).catch(function (e) { p.innerHTML = A.notis('salah', e.message); });
+  }
+  function luarHantar() {
+    var b = $('#f-luar [type=submit]'), v = function (n) { return $('#l-' + n).value; }, m = $('#l-mesej');
+    if (!LUAR) return; if (!v('kelas')) { m.innerHTML = A.notis('salah', 'Pilih nama daripada master list.'); return; }
+    var ulang = $('#l-ulang'), data = { action: 'muatNaik', lencana: v('lencana'), nama: v('nama'), kelas: v('kelas'), ic: v('ic'), no: v('no'), tarikh: v('tarikh'), ulang: !!(ulang && ulang.checked) };
+    b.disabled = true; b.textContent = 'Menyimpan…'; m.innerHTML = '';
+    var semula = function () { b.disabled = false; b.textContent = 'Simpan ke rekod murid'; };
+    J.keB64(LUAR.pdf).then(function (p) { return post(Object.assign(data, { pdf: p })); }).then(function (r) {
+      if (r.salah) { semula(); m.innerHTML = A.notis('salah', r.salah[0].mesej) + (r.salah[0].jenis === 'ulang' ? '<label class="semak"><input type="checkbox" id="l-ulang"> <span>Teruskan juga</span></label>' : ''); return; }
+      LUAR = null; mesej = A.notis('baik', r.mesej); tab = 'senarai'; F = { status: 'SIAP', lencana: '', q: '' }; return muat().then(function () { window.scrollTo(0, 0); });
+    }).catch(function (e) { semula(); m.innerHTML = A.notis('salah', e.message); });
+  }
+  document.addEventListener('paste', function (e) { var f = $('#f-luar') && e.clipboardData && e.clipboardData.files[0]; if (f) { e.preventDefault(); luarFail(f); } });
+
   // ---------- SENARAI ----------
   function tapis() { var q = F.q.trim().toUpperCase(); return D.sijil.filter(function (s) { return (F.status ? s.status === F.status : s.status !== 'BATAL') && (!F.lencana || s.lid === F.lencana) && (!q || (s.nama + ' ' + s.no + ' ' + s.kelas).indexOf(q) >= 0); }).reverse(); }
   function viewSenarai() {
@@ -112,7 +144,7 @@
     if (!l.length) return '<p class="kosong">Tiada sijil dalam senarai ini.</p>';
     return '<div class="jadual-bekas"><table class="jadual"><thead><tr><th>Nama</th><th>Lencana</th><th>No. sijil</th><th>Status</th><th></th></tr></thead><tbody>' + l.slice(0, 200).map(function (s) {
       return '<tr><td data-l="Nama" data-asal><strong>' + esc(s.nama) + '</strong><small>' + esc(s.kelas) + '</small></td><td data-l="Lencana" data-asal>' + esc(s.unit + ' · ' + s.lencana.replace(/^Lencana /, '') + (s.butir ? ' · ' + s.butir : '')) + '</td><td data-l="No. sijil" data-asal>' + esc(s.no) + '</td><td data-l="Status"><span class="status status-' + ({ 'MENUNGGU PEMIMPIN UNIT': 'coordinator', 'MENUNGGU GURU BESAR': 'principal' }[s.status] || s.status.toLowerCase()) + '">' + STATUS[s.status] + '</span>' + (s.sebab ? '<small data-asal>' + esc(s.sebab) + '</small>' : '') + '</td><td class="jadual-aksi">' +
-        (s.status === 'SIAP' ? '<a class="btn btn-garis btn-kecil" target="_blank" href="' + A.pautanSijil(s.t) + '">Lihat</a>' : '<button type="button" class="btn btn-garis btn-kecil" data-lihat="' + s.t + '">Lihat</button>') + (s.status === 'DITOLAK' ? '<button type="button" class="btn btn-hijau btn-kecil" data-betul="' + s.t + '">Betulkan</button>' : '') + (s.status !== 'BATAL' ? '<button type="button" class="btn btn-teks btn-kecil" data-batal="' + s.t + '">Batalkan</button>' : '') + '</td></tr>';
+        '<button type="button" class="btn btn-garis btn-kecil" data-lihat="' + s.t + '">Lihat</button>' + (s.status === 'DITOLAK' ? '<button type="button" class="btn btn-hijau btn-kecil" data-betul="' + s.t + '">Betulkan</button>' : '') + (s.status !== 'BATAL' ? '<button type="button" class="btn btn-teks btn-kecil" data-batal="' + s.t + '">Batalkan</button>' : '') + '</td></tr>';
     }).join('') + '</tbody></table></div>' + (l.length > 200 ? '<p class="nota">200 daripada ' + l.length + '</p>' : '');
   }
   function sijil(t) { return D.sijil.filter(function (s) { return s.t === t; })[0]; }
@@ -140,7 +172,7 @@
   // ---------- TEMPLATE ----------
   function viewTemplate() {
     if (E) return viewSunting();
-    var u = {}; D.lencana.forEach(function (l) { (u[l.unit] = u[l.unit] || []).push(l); });
+    var u = {}; D.lencana.forEach(function (l) { if (!l.luar) (u[l.unit] = u[l.unit] || []).push(l); });
     var UNIT = { PKK: 'Pengakap Kanak-Kanak (PKK)', PM: 'Pengakap Muda (PM)' };
     return '<div class="dua-lajur">' + Object.keys(u).map(function (k) {
       return '<section class="panel"><h2 data-asal>' + esc(UNIT[k] || k) + '</h2><p class="nota kemajuan"><span>' + u[k].filter(function (l) { return l.template; }).length + ' daripada ' + u[k].length + '</span></p><ul class="baris">' + u[k].map(function (l) { return '<li><span><strong data-asal>' + esc(l.nama) + '</strong><small class="' + (l.template ? 'ada' : '') + '">' + (l.template ? 'Ada template' : 'Belum ada') + '</small></span><button type="button" class="btn ' + (l.template ? 'btn-garis' : 'btn-hijau') + ' btn-kecil" data-edit="' + esc(l.id) + '">' + (l.template ? 'Sunting' : 'Muat naik') + '</button></li>'; }).join('') + '</ul></section>';
@@ -215,6 +247,15 @@
     $('form', d).addEventListener('submit', function (e) { e.preventDefault(); tukarRahsia(e.target, function (k, t) { d.close(); kod = k; A.simpan('pg_kod', k); mesej = A.notis('baik', t); muat().catch(salah); }); });
   }
 
+  /** PDF sebenar dalam Drive (sijil siap, termasuk sijil luar). */
+  function lihatPDF(s) {
+    var d = A.dialog('<p class="nota" role="status">Memuatkan…</p><canvas class="kanvas"></canvas><div class="tindakan"><button type="button" class="btn btn-hijau" data-turun disabled>Muat turun PDF</button><button type="button" class="btn btn-garis" data-salin="' + esc(new URL(A.pautanSijil(s.t), location.href).href) + '">Salin pautan</button><button type="button" class="btn btn-garis" data-tutup>Tutup</button></div>', true);
+    A.API.post({ action: 'pdf', s: s.t, ic: s.ic }).then(function (r) {
+      var blob = J.dariB64(r.pdf), b = $('[data-turun]', d); b.disabled = false; b.addEventListener('click', function () { J.simpan(blob, r.nama); });
+      return blob.arrayBuffer().then(function (a) { return J.pdfKeKanvas(a, 1600, $('canvas', d)); }).then(function () { $('.nota', d).textContent = ''; });
+    }).catch(function (e) { $('.nota', d).textContent = e.message; });
+  }
+
   // ---------- Rangka ----------
   /** Kod Apps Script dalam Sheet lebih lama daripada web ini. */
   function lapuk() { return !(D.versi >= PERLU_VERSI); }
@@ -223,7 +264,7 @@
     if (!D) { app.innerHTML = mesej + (kod && sibuk !== 'gagal' && !mesej ? '<p class="kosong">Memuatkan…</p>' : '<form id="f-masuk" class="kad sempit masuk"><h1>Pengurusan Sijil</h1><p class="nota">Untuk pentadbir sijil pengakap sahaja.</p><input type="text" name="username" value="admin" autocomplete="username" hidden><label for="kod">Kod admin</label><input id="kod" type="password" autocomplete="current-password" required><button class="btn btn-hijau btn-besar" type="submit">Masuk</button><button type="button" class="btn btn-teks" data-lupa>Lupa kod admin</button></form>'); mesej = ''; return; }
     var tolak = D.sijil.filter(function (s) { return s.status === 'DITOLAK'; }).length;
     app.innerHTML = '<div class="rangka"><nav class="tab" aria-label="Menu utama"><div>' + Object.keys(TAB).map(function (t) { return '<button type="button" data-tab="' + t + '"' + (t === tab ? ' aria-current="page"' : '') + '>' + A.ikon(t) + '<span>' + TAB[t] + '</span>' + (t === 'senarai' && tolak ? '<b class="lencana-kira" title="Ditolak">' + tolak + '</b>' : '') + '</button>'; }).join('') + '</div></nav><div class="isi">' +
-      (E ? '' : '<header class="tajuk-laman"><h1>' + TAJUK[tab][0] + '</h1><p>' + TAJUK[tab][1] + '</p></header>') + (lapuk() ? '<div class="notis notis-amaran" role="alert"><strong>Kod sistem perlu dikemas kini.</strong><br><span>Buka Google Sheet, tekan menu Sijil Pengakap › Kemas kini kod, kemudian muat semula halaman ini.</span></div>' : '') + mesej + '<p id="drive" class="notis notis-baik" role="status"' + (teksDrive ? '' : ' hidden') + '>' + esc(teksDrive) + '</p>' + { jana: viewJana, senarai: viewSenarai, template: viewTemplate, pelulus: viewPelulus, password: viewPassword }[tab]() + '</div></div>';
+      (E ? '' : '<header class="tajuk-laman"><h1>' + TAJUK[tab][0] + '</h1><p>' + TAJUK[tab][1] + '</p></header>') + (lapuk() ? '<div class="notis notis-amaran" role="alert"><strong>Kod sistem perlu dikemas kini.</strong><br><span>Buka Google Sheet, tekan menu Sijil Pengakap › Kemas kini kod, kemudian muat semula halaman ini.</span></div>' : '') + mesej + '<p id="drive" class="notis notis-baik" role="status"' + (teksDrive ? '' : ' hidden') + '>' + esc(teksDrive) + '</p>' + { jana: viewJana, muatnaik: viewMuatNaik, senarai: viewSenarai, template: viewTemplate, pelulus: viewPelulus, password: viewPassword }[tab]() + '</div></div>';
     mesej = ''; if (E) bukaSusun();
   }
   document.addEventListener('click', function (e) {
@@ -237,7 +278,7 @@
     else if ((x = v('pra')) != null) { var r = G.baris[+x], o = {}; Object.keys(PERANAN).forEach(function (p) { o[p] = { nama: D.pelulus[p].nama }; }); pratonton({ t: '0123456789abcdef0123456789abcdef', nama: r.nama, kelas: r.kelas, butir: r.butir, ic: r.ic.replace(/[\s\-]/g, ''), no: r.no.toUpperCase(), tarikh: r.tarikh || G.tarikh }, lencana(G.lencana).template, o, 'PRATONTON'); }
     else if (b.hasAttribute('data-hantar')) hantar();
     else if ((x = v('status')) != null) { F.status = x; render(); }
-    else if ((x = v('lihat'))) { var s = sijil(x); pratonton(s, s.template, J.oleh(s, D.cap), s.status === 'BATAL' ? 'BATAL' : 'BELUM SAH'); }
+    else if ((x = v('lihat'))) { var s = sijil(x); if (s.status === 'SIAP' && s.drive) lihatPDF(s); else if (D.template[s.template]) pratonton(s, s.template, J.oleh(s, D.cap), s.status === 'BATAL' ? 'BATAL' : 'BELUM SAH'); }
     else if ((x = v('betul'))) dlgBetul(sijil(x));
     else if ((x = v('batal'))) dlgBatal(sijil(x));
     else if ((x = v('edit'))) sunting(x);
@@ -253,6 +294,7 @@
     else if (t.id === 'g-tarikh') { G.tarikh = t.value; G.baris.forEach(function (r, i) { var d = $('[data-tarikh="' + i + '"]'); if (d && !r.tarikh) d.value = G.tarikh; }); }
     else if (t.id === 'f-lencana') { F.lencana = t.value; render(); }
     else if (t.id === 'e-fail' && t.files[0]) failBaru(t.files[0]);
+    else if (t.id === 'l-fail' && t.files[0]) luarFail(t.files[0]);
     else if ((x = v('calon')) != null) { var r = G.baris[+x], c = r.calon[+t.value]; if (t.value !== '' && c) { r.nama = c.nama; r.kelas = c.kelas; r.ic = r.ic || icLama(c); } semak(); render(); semakMuat(); }
     else if ((x = v('taip')) != null) { var n = G.baris[+x], no = +x; post({ action: 'padan', nama: [t.value] }).then(function (p) { var h = p.hasil[0]; if (G.baris[no] !== n) return; n.taip = t.value; n.nama = h.murid ? h.murid.nama : ''; n.kelas = h.murid ? h.murid.kelas : ''; n.ic = n.ic || icLama(h.murid); n.calon = h.calon || []; semak(); render(); semakMuat(); }).catch(salah); }
     else if ((x = v('no')) != null) { G.baris[+x].no = t.value; semak(); kemasBaris(); }
@@ -261,10 +303,12 @@
     else if ((x = v('tarikh')) != null) G.baris[+x].tarikh = t.value;
     else if ((x = v('ulang')) != null) { G.baris[+x].ulang = t.checked; semak(); kemasBaris(); }
   });
+  document.addEventListener('input', function (e) { if (e.target.id === 'l-nama') luarKelas(); });
   document.addEventListener('input', function (e) { var t = e.target, n = t.getAttribute && t.getAttribute('data-no'); if (t.id === 'f-q') { F.q = t.value; clearTimeout(giliran); giliran = setTimeout(function () { var el = $('#senarai'); if (el) el.innerHTML = jadualSenarai(tapis()); }, 120); } else if (t.id === 'g-teks') G.teks = t.value; else if (n != null) G.baris[+n].no = t.value; else if (t.getAttribute && t.getAttribute('data-ic') != null) G.baris[+t.getAttribute('data-ic')].ic = t.value; else if (t.getAttribute && t.getAttribute('data-butir') != null) G.baris[+t.getAttribute('data-butir')].butir = t.value; });
   document.addEventListener('submit', function (e) {
     var f = e.target; if (f.closest('dialog')) return; e.preventDefault();
     if (f.id === 'f-masuk') { kod = $('#kod').value.trim(); var b = $('button', f); b.disabled = true; b.textContent = 'Sebentar…'; muat().then(function () { A.simpan('pg_kod', kod); }).catch(salah); }
+    else if (f.id === 'f-luar') luarHantar();
     else if (f.id === 'f-tampal') { var l = window.bacaTampal($('#g-teks').value); if (!l.length) { mesej = A.notis('salah', 'Tampal senarai dahulu.'); render(); return; } padan(l); }
     else if (f.id === 'f-satu') padan([{ nama: $('#g-nama').value, ic: $('#g-ic').value, no: $('#g-no').value }]).then(function () { var n = $('#g-nama'); if (n) n.focus(); });
     else if (f.hasAttribute('data-rahsia')) tukarRahsia(f, function (k, t) { if (k) { kod = k; A.simpan('pg_kod', k); } mesej = A.notis('baik', t); render(); window.scrollTo(0, 0); });

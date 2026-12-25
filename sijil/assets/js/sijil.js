@@ -184,6 +184,12 @@
     return k.then(function (c) { return keJPEG(c).then(keB64).then(function (b) { return { imej: b, lebar: c.width, tinggi: c.height, kabur: kabur }; }); })
       .catch(function (e) { console.error(e); throw new Error('Fail ini tidak dapat dibaca. Guna PDF, JPG atau PNG.'); });
   }
-  window.Sijil = { MEDAN: MEDAN, PILIHAN: PILIHAN, TTD_CONTOH: TTD_CONTOH, siap: siap, template: template, keImej: keImej, lukis: lukis, tera: tera, asal: asal, satuPDF: satuPDF, keB64: keB64, dariB64: dariB64,
+  /** Fail sijil luar (PDF, atau gambar / tangkap layar) → PDF base64 satu muka surat. PDF asal dikekalkan. */
+  function failKePDF(fail) {
+    var ralat = function (e) { console.error(e); throw new Error('Fail ini tidak dapat dibaca. Guna PDF, JPG atau PNG.'); };
+    if (/pdf$/i.test(fail.type) || /\.pdf$/i.test(fail.name)) return fail.arrayBuffer().then(function (a) { var asal = a.slice(0); return pdfKeKanvas(a, 1200).then(function (k) { return { pdf: new Blob([asal], { type: 'application/pdf' }), kanvas: k }; }); }).catch(ralat);
+    return bacaTemplate(fail).then(function (r) { return keImej('data:image/jpeg;base64,' + r.imej).then(function (i) { var k = document.createElement('canvas'); k.width = r.lebar; k.height = r.tinggi; k.getContext('2d').drawImage(i, 0, 0); return { pdf: binaPDF([{ d: bait(atob(r.imej)), w: r.lebar, h: r.tinggi }]), kanvas: k }; }); });
+  }
+  window.Sijil = { failKePDF: failKePDF, MEDAN: MEDAN, PILIHAN: PILIHAN, TTD_CONTOH: TTD_CONTOH, siap: siap, template: template, keImej: keImej, lukis: lukis, tera: tera, asal: asal, satuPDF: satuPDF, keB64: keB64, dariB64: dariB64,
     simpan: simpan, oleh: oleh, keDrive: keDrive, bacaTemplate: bacaTemplate, pdfKeKanvas: pdfKeKanvas, tarikh: tarikh, ic: ic, kapital: kapital, url: url };
 })();
