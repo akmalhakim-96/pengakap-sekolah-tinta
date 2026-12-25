@@ -31,6 +31,9 @@ muat(d => {
     : '<li><p>Tiada hebahan buat masa ini. Lihat <a href="takwim.html" style="margin:0">takwim</a> untuk tarikh perjumpaan.</p></li>';
   const semua = kumpulTahun(d.aktiviti).flatMap(t => t.senarai);
   $('#terkini').innerHTML = semua.slice(0, 3).map(a => `<a href="aktiviti.html#${encodeURIComponent(a.id)}">${a.gambar?.length ? `<img src="${gambar(a.gambar[0], 700)}" alt="" loading="lazy">` : ''}<time class="halus">${formatTarikh(a.tarikh, a.tarikhAkhir)}</time><h3>${esc(a.tajuk)}</h3><p class="halus">${esc(a.keterangan.length > 130 ? a.keterangan.slice(0, 127).replace(/\s+\S*$/, '') + '…' : a.keterangan)}</p></a>`).join('');
+  const tanya = d.ibubapa || [];
+  $('#ibu-bapa').hidden = !tanya.length;
+  $('#soalan').innerHTML = tanya.map(x => `<details class="undang tanya"><summary>${esc(x.soalan)}</summary><div><p>${esc(x.jawapan)}</p></div></details>`).join('');
   wira(semua);
   dikemas(d);
 });
