@@ -22,6 +22,9 @@ Semua dalam Sheet, Drive peribadi atau Script Properties. Data contoh mesti reka
 - Sheet data & folder Drive sudah dicipta (peribadi); DNS diurus di Hostinger (CNAME `pengakap`).
 - Apps Script tidak boleh dicipta oleh Claude: Sir tampal sekali sahaja, kemudian isi `API_URL` selepas Sir hantar URL /exec.
 - Menu Sheet "Kemas kini kod" (persetujuan Sir, 25 Dis 2026): ambil Kod.gs dari `main` hanya bila Sir tekan. Selepas ubah Kod.gs, push ke `main` dan minta Sir tekan butang itu; jangan minta tampal semula.
+- Lencana PKK (25 Dis 2026): 20 lencana bertemplate (6 template Sir + 14 yang dibina ikut template itu; hanya gambar & nama lencana berbeza). Fail template dalam folder Drive peribadi, didaftar dalam tab TEMPLATE. Template Canva baharu diletak dalam folder Canva Sir.
+- Keris Gangsa/Perak/Emas & Rambu: sekolah TIDAK keluarkan sijil. CARA = LUAR dalam tab LENCANA; Sir muat naik gambar/PDF di /urus › Muat naik sijil → terus SIAP dalam rekod murid tanpa kelulusan, no. sijil pilihan.
+- Gambar lencana gaya sulaman dilukis dengan `alat/` (Python), BUKAN ElevenLabs (keputusan Sir).
 
 - Bila web perlukan Kod.gs baharu: naikkan VERSI (Kod.gs) dan PERLU_VERSI (urus.js).
 
