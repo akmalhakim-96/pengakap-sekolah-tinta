@@ -1,0 +1,26 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import { mula } from './admin-tiruan.mjs';
+const K = ['MINGGU', 'TARIKH', 'KATEGORI', 'NAMA UNIT KOKURIKULUM', 'TEMPAT', 'CATATAN'];
+const baru = (p = {}) => mula({ L: { HEBAHAN: [['TAJUK', 'KETERANGAN', 'TARIKH MULA', 'TARIKH TAMAT', 'PAUTAN'], ['Lama', 'x', '', '', '']], TAKWIM: [['TARIKH', 'UNIT', 'TEMPAT', 'AKTIVITI', 'MASA', 'CATATAN', 'TARIKH AKHIR'], ['02/04/2027', 'Pengakap Muda', 'Hall', 'Perjumpaan', '', '', ''], ['05/06/2027', '', 'Hulu Langat', 'Kem', '', '', '']] }, K: { APRIL: [K, ['1', '2-Apr-2027', 'U', 'PENGAKAP MUDA', 'MAKER LAB', ''], ['1', '2-Apr-2027', 'U', 'BSMM', 'HALL', ''], ['2', '9-Apr-2027', 'U', 'PENGAKAP KANAK - KANAK', 'HALL', '']] } }, { SHEET_ID: 'L', KOD_ADMIN: 'BETUL', KOKO_ID: 'K', FOLDER: 'F', ...p });
+test('kod salah ditolak dan disekat selepas 20 kali', () => {
+  const g = baru(); assert.match(g.post({ action: 'masuk', kod: 'X' }).ralat, /tidak sah/); assert.equal(g.post({ action: 'masuk', kod: 'betul' }).ok, true);
+  for (let i = 0; i < 20; i++) g.post({ action: 'masuk', kod: '' }); assert.match(g.post({ action: 'masuk' }).ralat, /Terlalu banyak/);
+  assert.equal(mula({}, {}).post({ action: 'masuk', kod: '' }).ok, false); assert.match(baru().post('bukan json').ralat, /tidak sah/); assert.match(baru().post({ action: 'constructor' }).ralat, /tidak dikenali/);
+});
+test('tambah, ubah, padam; rekod yang sudah berubah ditolak', () => {
+  const g = baru(), r = g.post({ action: 'simpan', tab: 'HEBAHAN', data: { TAJUK: 'Baharu', KETERANGAN: '=A1' } });
+  assert.equal(r.rekod.baris, 3); assert.equal(g.S.L.HEBAHAN.v[2][1], '=A1');
+  const l = g.post({ action: 'senarai', tab: 'HEBAHAN' }).senarai; assert.equal(l.length, 2);
+  assert.equal(g.post({ action: 'simpan', tab: 'HEBAHAN', baris: 2, cap: l[0].cap, data: { TAJUK: 'Diubah' } }).rekod.data.KETERANGAN, 'x');
+  assert.match(g.post({ action: 'padam', tab: 'HEBAHAN', baris: 2, cap: l[0].cap }).ralat, /diubah oleh orang lain/);
+  assert.equal(g.post({ action: 'padam', tab: 'HEBAHAN', baris: 3, cap: l[1].cap }).ok, true); assert.equal(g.post({ action: 'senarai', tab: 'HEBAHAN' }).senarai.length, 1);
+  assert.match(g.post({ action: 'simpan', tab: 'HEBAHAN', data: {} }).ralat, /Lengkapkan: tajuk/);
+});
+test('aktiviti dapat kod unik; tab yang tiada dicipta', () => { const g = baru(), s = () => g.post({ action: 'simpan', tab: 'AKTIVITI', data: { TAJUK: 'Kem Ujian', TARIKH: '01/02/2027' } }).rekod.data.KOD; assert.equal(s(), 'kem-ujian-2027'); assert.equal(s(), 'kem-ujian-2027-2'); });
+test('gambar: JPEG sahaja', () => { const g = baru(); assert.equal(g.post({ action: 'gambar', nama: 'a/b', isi: Buffer.from([255, 216, 255, 1]).toString('base64') }).id.length, 30); assert.equal(g.drive[0], 'a b.jpg'); assert.match(g.post({ action: 'gambar', isi: Buffer.from('<svg>').toString('base64') }).ralat, /bukan gambar/); });
+test('takwim koko: ganti perjumpaan, program admin kekal, selamat diulang', () => {
+  const g = baru(); for (let i = 0; i < 2; i++) assert.equal(g.post({ action: 'takwimKoko' }).tarikh, 2);
+  const l = g.post({ action: 'senarai', tab: 'TAKWIM' }).senarai; assert.deepEqual(l.map(x => [x.data.TARIKH, x.data.UNIT, x.data.TEMPAT, x.data.SUMBER]), [['02/04/2027', 'Pengakap Muda', 'Maker Lab', 'KOKO'], ['09/04/2027', 'Pengakap Kanak-Kanak', 'Hall', 'KOKO'], ['05/06/2027', '', 'Hulu Langat', '']]);
+  assert.match(g.post({ action: 'padam', tab: 'TAKWIM', baris: l[0].baris, cap: l[0].cap }).ralat, /takwim koko/);
+  assert.equal(baru({ KOKO_ID: 'TIADA' }).post({ action: 'takwimKoko' }).ok, false);
+});
+test('pasang: kod dihantar sekali ke emel', () => { const g = baru({ KOD_ADMIN: '' }); g.c.pasang(); g.c.pasang(); assert.equal(g.emel.length, 1); assert.match(g.prop.KOD_ADMIN, /^[A-Z2-9]{10}$/); assert.ok(g.emel[0].body.includes(g.prop.KOD_ADMIN)); });

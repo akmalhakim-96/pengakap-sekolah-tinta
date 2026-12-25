@@ -19,3 +19,9 @@ Gambar aktiviti dalam Drive sahaja.
 ## Folder `sijil/`
 Sistem sijil Pengakap (`/sijil`) ialah projek berasingan dengan CLAUDE.md, ujian dan reka bentuk sendiri. Jangan ubah dari laman utama.
 `CNAME` di akar repo: domain dikongsi laman utama dan `/sijil`.
+
+## Halaman admin (`/admin`)
+Pilihan B Sir Akmal (25 Dis 2026). `admin.html` + `assets/js/admin.js` → Apps Script `admin-script/Kod.gs` (projek BERASINGAN, bukan dalam Sheet laman) → Sheet + Drive.
+ID Sheet koko dan kod admin dalam Script Properties sahaja. Takwim: baris SUMBER=KOKO diganti setiap hari jam 5 pagi; program lain tidak disentuh.
+Tab IBU BAPA = "Soalan ibu bapa" di laman utama. Kod dikemas kini melalui butang di /admin.
+Dirancang: Telegram untuk arahan, gambar, draf dan kelulusan Sir (agent Aktiviti).

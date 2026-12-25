@@ -154,6 +154,8 @@ dialog::backdrop{background:#08211fcc}
 .hari ul{list-style:none;padding:0;margin:.35rem 0 0;display:grid;gap:.25rem}
 .hari li b{font-weight:700}
 
+.tanya summary{grid-template-columns:1fr 24px}.tanya>div{padding-left:0;white-space:pre-line}
+
 /* Info */
 .lompat{position:sticky;top:68px;z-index:10;background:var(--kertas);border-bottom:2px solid var(--garis)}
 .lompat .bekas{display:flex;gap:1.4rem;overflow-x:auto;scrollbar-width:none}
