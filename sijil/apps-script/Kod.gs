@@ -4,7 +4,7 @@
  *
  * Repo AWAM: password, ID Sheet, emel, nama sebenar dan template JANGAN ditulis di sini.
  * Script Properties: ADMIN_ID, MASTER_ID, KOD_ADMIN, GOD_MASTER, EMEL_ADMIN, FOLDER, LULUS_<peranan>, NAMA_<peranan>,
- *   EMEL_<peranan>, NOTIS_<peranan>, CAP_<id>, KOD_SHA.
+ *   EMEL_<peranan>, NOTIS_<peranan>, CAP_<id>, KOD_ISI*.
  *
  * Kandungan: 1 Pembantu · 2 Bacaan · 3 Padanan nama · 4 Web · 5 Awam · 6 Template · 7 Jana & urus · 8 Pelulus · 9 Drive · 10 Emel · 11 Pasang · 12 Kemas kini kod
  */
@@ -29,7 +29,8 @@ const LENCANA_ASAL = [].concat(
   [['PKK', 'Lencana Keris Gangsa', 'LUAR'], ['PKK', 'Lencana Keris Perak', 'LUAR'], ['PKK', 'Lencana Keris Emas', 'LUAR'], ['PKK', 'Rambu Pengakap', 'LUAR']],
   ['Keahlian', 'Wajib', 'Kepandaian (Kegemaran)', 'Kepandaian (Pengetahuan)', 'Kepandaian (Perkhidmatan)', 'Kemajuan (Maju)', 'Kemajuan (Usaha)', 'Kemajuan (Jaya)'].map(n => ['PM', 'Lencana ' + n, '']));
 const HAD_JANA = 100;
-const VERSI = 3;   // naikkan bersama PERLU_VERSI (urus.js) bila web memerlukan kod baharu
+const VERSI = 4;   // WAJIB dinaikkan setiap kali fail ini diubah; naikkan PERLU_VERSI (urus.js) juga bila web memerlukan kod baharu
+const ASAS_MIN = 4;   // kod asas paling lama yang boleh menjalankan fail ini (lihat bahagian 12)
 
 function prop_(k) { return String(PropertiesService.getScriptProperties().getProperty(k) || '').trim(); }
 function setProp_(k, v) { PropertiesService.getScriptProperties().setProperty(k, String(v)); }
@@ -195,12 +196,14 @@ function jawab_(kerja) {
   }
 }
 function doGet(e) {
+  const baharu = pintu_('doGet'); if (baharu) return baharu(e);
   const p = (e && e.parameter) || {};
-  return jawab_(() => p.action === 'cari' ? cari_(p.q) : p.action === 'sijil' ? sijilAwam_(p.s) : { ok: true, nama: 'Sijil Pengakap · Sekolah Tinta' });
+  return jawab_(() => p.action === 'cari' ? cari_(p.q) : p.action === 'sijil' ? sijilAwam_(p.s) : { ok: true, nama: 'Sijil Pengakap · Sekolah Tinta', versi: VERSI });
 }
 const LALUAN_ADMIN = { urusData: () => urusData_(), padan: padan_, jana: jana_, betulkan: betulkan_, batal: batal_, muatNaik: muatNaik_, templateSimpan: templateSimpan_, pelulusKod: pelulusKod_, pelulusEmel: pelulusEmel_ };
 const LALUAN = { lulusMasuk: lulusMasuk_, lulusAktif: lulusAktif_, lulusData: lulusData_, lulusTtd: lulusTtd_, lulusPutus: lulusPutus_, templateImej: templateImej_, sijilFail: sijilFail_, tukarRahsia: tukarRahsia_, pdf: pdfAwam_ };
 function doPost(e) {
+  const baharu = pintu_('doPost'); if (baharu) return baharu(e);
   return jawab_(() => {
     let b;
     try { b = JSON.parse(e.postData.contents); } catch (x) { throw ralat_('Permintaan tidak sah.'); }
@@ -609,6 +612,7 @@ function emel_(kepada, tajuk, baris, kod) {
 }
 /** Trigger setiap 15 minit: satu ringkasan sahaja, tanpa nama murid. */
 function semakEmel() {
+  const baharu = pintu_('semakEmel'); if (baharu) return baharu();
   const semua = bacaSijil_(), n = st => semua.filter(s => s.status === st).length;
   [['COORDINATOR', prop_('EMEL_COORDINATOR'), n(ST.COORDINATOR), x => x + ' sijil pengakap menunggu kelulusan anda'],
     ['PRINCIPAL', prop_('EMEL_PRINCIPAL'), n(ST.PRINCIPAL), x => x + ' sijil pengakap menunggu kelulusan anda'],
@@ -632,6 +636,7 @@ function onOpen() {
  * Kod admin & God Master dijana sendiri dan dihantar ke emel pemilik sahaja.
  */
 function pasang() {
+  const baharu = pintu_('pasang'); if (baharu) return baharu();
   const sedia = typeof SEDIA === 'undefined' ? {} : SEDIA, aktif = SpreadsheetApp.getActiveSpreadsheet();
   if (!prop_('ADMIN_ID')) setProp_('ADMIN_ID', aktif ? aktif.getId() : sedia.ADMIN_ID || SpreadsheetApp.create('Sijil Pengakap').getId());
   if (!prop_('MASTER_ID') && sedia.MASTER_ID) setProp_('MASTER_ID', sedia.MASTER_ID);
@@ -666,9 +671,16 @@ function tetapRahsia_(k, tajuk, lain) {
   if (v.length < 8 || v === prop_(lain)) { SpreadsheetApp.getUi().alert('Tidak disimpan: mesti sekurang-kurangnya 8 aksara, dan kod admin tidak boleh sama dengan God Master.'); return; }
   setProp_(k, v);
 }
-function tetapKodAdmin() { tetapRahsia_('KOD_ADMIN', 'Kod admin (untuk halaman /urus)', 'GOD_MASTER'); }
-function tetapGodMaster() { tetapRahsia_('GOD_MASTER', 'God Master (batal sijil siap, jana kod pelulus)', 'KOD_ADMIN'); }
+function tetapKodAdmin() {
+  const baharu = pintu_('tetapKodAdmin'); if (baharu) return baharu();
+  tetapRahsia_('KOD_ADMIN', 'Kod admin (untuk halaman /urus)', 'GOD_MASTER');
+}
+function tetapGodMaster() {
+  const baharu = pintu_('tetapGodMaster'); if (baharu) return baharu();
+  tetapRahsia_('GOD_MASTER', 'God Master (batal sijil siap, jana kod pelulus)', 'KOD_ADMIN');
+}
 function tetapMaster() {
+  const baharu = pintu_('tetapMaster'); if (baharu) return baharu();
   const v = tanya_('Master list murid', 'Tampal pautan Google Sheet yang ada tab SEMUA MURID.');
   if (v == null) return;
   const m = /\/d\/([\w-]{20,})/.exec(v) || /^([\w-]{20,})$/.exec(v), lama = prop_('MASTER_ID');
@@ -678,52 +690,73 @@ function tetapMaster() {
 }
 
 // ===== 12. KEMAS KINI KOD (hanya bila Sir tekan menu) =====
-// Ambil Kod.gs & appsscript.json daripada GitHub, tulis ke projek ini (Apps Script API), cipta versi dan kemas kini Web App yang sama (URL /exec kekal).
-// Sekali sahaja: hidupkan Google Apps Script API di script.google.com/home/usersettings.
+// Google tidak membenarkan Apps Script API dalam projek biasa (walaupun dihidupkan di usersettings), jadi kaedah Hari Sukan digunakan:
+// kod yang ditampal = KOD ASAS. Kod baharu dari GitHub diuji, disimpan dalam Script Properties KOD_ISI*, dan setiap pintu masuk menyerahkan kerja
+// kepadanya (pintu_). Kod tersimpan rosak → kod asas digunakan. Skop, trigger, menu atau pintu masuk baharu → naikkan ASAS_MIN = VERSI (perlu ditampal semula).
 const REPO_KOD = 'akmalhakim-96/pengakap-sekolah-tinta', CABANG_KOD = 'main', LALUAN_KOD = 'sijil/apps-script/';
+const PINTU = ['doGet', 'doPost', 'semakEmel', 'pasang', 'tetapKodAdmin', 'tetapGodMaster', 'tetapMaster'];
+/** Kod ini sedang dijalankan oleh kod asas? (DALAM_KOD = versi kod asas, diberi oleh muatKod_) */
+function dalamKod_() { return typeof DALAM_KOD !== 'undefined'; }
 function ambilTeks_(url) {
   const r = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
   if (r.getResponseCode() !== 200) throw ralat_('GitHub tidak dapat dicapai (' + r.getResponseCode() + '). Cuba lagi sebentar.');
   return r.getContentText();
 }
-function scriptApi_(kaedah, laluan, badan) {
-  const opt = { method: kaedah, muteHttpExceptions: true, contentType: 'application/json', headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() } };
-  if (badan) opt.payload = JSON.stringify(badan);
-  const r = UrlFetchApp.fetch('https://script.googleapis.com/v1/projects/' + ScriptApp.getScriptId() + laluan, opt), kod = r.getResponseCode(), teks = r.getContentText();
-  if (kod < 300) return teks ? JSON.parse(teks) : {};
-  if (/has not enabled|has not been used|is disabled|SERVICE_DISABLED/i.test(teks)) throw ralat_('Hidupkan "Google Apps Script API" dahulu di script.google.com/home/usersettings, tunggu seminit, kemudian cuba lagi.');
-  if (kod === 401 || kod === 403) throw ralat_('Kebenaran belum lengkap. Ganti appsscript.json dengan fail yang diberi, simpan, kemudian cuba lagi dan tekan Allow.');
-  throw new Error('Apps Script API ' + kod + ': ' + teks.slice(0, 200));
+/** Teks kod → pintu masuknya. Pemboleh ubah kod itu tidak bercampur dengan kod asas. */
+function muatKod_(teks) {
+  return new Function('DALAM_KOD', teks + '\n;return {VERSI:VERSI,ujiKod_:ujiKod_,' + PINTU.map(n => n + ':' + n).join(',') + '};')(VERSI);
 }
-/** Pulangkan mesej untuk Sir. Jika gagal sebelum versi baharu siap, kod asal dipulihkan. */
+/** Penunjuk kod tersimpan {slot, versi, n, p}, atau null. */
+function kodSimpanan_() { try { const o = JSON.parse(prop_('KOD_ISI') || 'null'); return o && o.versi && o.n ? o : null; } catch (e) { return null; } }
+const KOD_POTONG = 8500, KOD_POTONG_CACHE = 80000;   // had Script Property 9 KB, cache 100 KB
+function simpanKod_(teks, versi) {
+  const isi = Utilities.base64Encode(Utilities.gzip(Utilities.newBlob(teks, 'text/plain', 'kod')).getBytes());
+  const lama = kodSimpanan_(), slot = lama && lama.slot === 'A' ? 'B' : 'A', n = Math.ceil(isi.length / KOD_POTONG);
+  for (let i = 0; i < n; i++) setProp_('KOD_ISI_' + slot + i, isi.slice(i * KOD_POTONG, (i + 1) * KOD_POTONG));
+  setProp_('KOD_ISI', JSON.stringify({ slot: slot, versi: versi, n: n, p: isi.length }));   // paling akhir: permintaan yang sedang berjalan masih membaca slot lama
+}
+function bacaKod_(o) {
+  const cache = CacheService.getScriptCache(), m = Math.ceil(o.p / KOD_POTONG_CACHE), kunci = i => 'kod_' + o.versi + '_' + o.slot + i;
+  let isi = '';
+  for (let i = 0; i < m; i++) isi += cache.get(kunci(i)) || '';
+  if (isi.length !== o.p) {
+    isi = '';
+    for (let i = 0; i < o.n; i++) isi += prop_('KOD_ISI_' + o.slot + i);
+    if (isi.length !== o.p) throw new Error('Kod tersimpan tidak lengkap.');
+    try { for (let i = 0; i < m; i++) cache.put(kunci(i), isi.slice(i * KOD_POTONG_CACHE, (i + 1) * KOD_POTONG_CACHE), 21600); } catch (e) { /* tanpa cache */ }
+  }
+  return Utilities.ungzip(Utilities.newBlob(Utilities.base64Decode(isi), 'application/x-gzip', 'kod.gz')).getDataAsString();
+}
+let _kodLive;
+/** Fungsi `nama` dalam kod tersimpan yang lebih baharu, atau null jika kod asas ini yang patut menjalankannya. */
+function pintu_(nama) {
+  if (dalamKod_()) return null;
+  if (_kodLive === undefined) {
+    _kodLive = null;
+    try { const o = kodSimpanan_(); if (o && o.versi > VERSI) _kodLive = muatKod_(bacaKod_(o)); } catch (e) { console.error('Kod tersimpan diabaikan: ' + (e.stack || e)); }
+  }
+  return (_kodLive && _kodLive[nama]) || null;
+}
+/** Kod baharu membaca data sebenar sebelum digunakan. */
+function ujiKod_() { bacaTemplate_(); bacaSijil_(); return bacaLencana_().length > 0; }
+/** Pulangkan mesej untuk Sir. Kod lama terus digunakan jika apa-apa gagal. Sentiasa dijalankan oleh kod asas. */
 function kemasKiniKod_() {
-  const kurang = ['ADMIN_ID', 'MASTER_ID', 'FOLDER', 'KOD_ADMIN', 'GOD_MASTER'].filter(k => !prop_(k));   // SEDIA hilang apabila kod ditulis ganti
+  const kurang = ['ADMIN_ID', 'MASTER_ID', 'FOLDER', 'KOD_ADMIN', 'GOD_MASTER'].filter(k => !prop_(k));
   if (kurang.length) throw ralat_('Jalankan Pasang dahulu. Belum ditetapkan: ' + kurang.join(', ') + '.');
-  // SHA cabang dibaca melalui git (api.github.com mengehadkan pelayan Google); fail diambil ikut SHA itu
+  // SHA cabang dibaca melalui git (api.github.com mengehadkan pelayan Google); fail diambil ikut SHA itu supaya tidak tersangkut cache
   const m = new RegExp('([0-9a-f]{40}) refs/heads/' + CABANG_KOD + '\\b').exec(ambilTeks_('https://github.com/' + REPO_KOD + '.git/info/refs?service=git-upload-pack'));
   if (!m) throw ralat_('Versi terkini tidak dijumpai di GitHub.');
-  const sha = m[1], asas = 'https://raw.githubusercontent.com/' + REPO_KOD + '/' + sha + '/' + LALUAN_KOD, kod = ambilTeks_(asas + 'Kod.gs'), manifest = JSON.parse(ambilTeks_(asas + 'appsscript.json'));
-  if (kod.length < 20000 || ['doGet', 'doPost', 'pasang', 'kemasKiniKod_', 'menuKemasKini'].some(f => kod.indexOf('function ' + f + '(') < 0)) throw ralat_('Kod dari GitHub tidak lengkap. Tiada perubahan dibuat.');
-  try { new Function(kod); } catch (e) { if (e instanceof SyntaxError) throw ralat_('Kod dari GitHub ada ralat. Tiada perubahan dibuat.'); }
-
-  const asal = (scriptApi_('get', '/content').files || []).map(f => ({ name: f.name, type: f.type, source: f.source })), fail = asal.map(f => Object.assign({}, f));
-  const utama = fail.filter(f => f.type === 'SERVER_JS' && /function doGet\s*\(/.test(f.source))[0], man = fail.filter(f => f.type === 'JSON' && f.name === 'appsscript')[0];
-  if (!utama || !man) throw ralat_('Fail kod utama tiada dalam projek ini. Tiada perubahan dibuat.');
-  if (utama.source === kod) { setProp_('KOD_SHA', sha); return 'Kod sudah terkini (' + sha.slice(0, 7) + ').'; }
-  const lama = JSON.parse(man.source || '{}');
-  if (lama.webapp) manifest.webapp = lama.webapp;
-  manifest.timeZone = lama.timeZone || manifest.timeZone;
-  manifest.oauthScopes = Array.from(new Set((lama.oauthScopes || []).concat(manifest.oauthScopes || [])));
-  utama.source = kod; man.source = JSON.stringify(manifest, null, 2);
-
-  scriptApi_('put', '/content', { files: fail });
-  let v;
-  try { v = scriptApi_('post', '/versions', { description: 'GitHub ' + sha.slice(0, 7) }); } catch (e) { scriptApi_('put', '/content', { files: asal }); throw e; }
-  const web = (scriptApi_('get', '/deployments').deployments || []).filter(d => d.deploymentConfig && d.deploymentConfig.versionNumber && (d.entryPoints || []).some(e => e.entryPointType === 'WEB_APP'));
-  web.forEach(d => scriptApi_('put', '/deployments/' + d.deploymentId, { deploymentConfig: { scriptId: ScriptApp.getScriptId(), versionNumber: v.versionNumber, manifestFileName: 'appsscript', description: 'GitHub ' + sha.slice(0, 7) } }));
-  setProp_('KOD_SHA', sha);
-  log_('ADMIN', 'Kemas kini kod', sha.slice(0, 7) + ' · versi ' + v.versionNumber);
-  return 'Kod dikemas kini (' + sha.slice(0, 7) + ', versi ' + v.versionNumber + '). ' + (web.length ? 'Web terus menggunakan kod baharu; URL tidak berubah.' : 'Web App belum ada: buat Deploy › New deployment › Web app.');
+  const kod = ambilTeks_('https://raw.githubusercontent.com/' + REPO_KOD + '/' + m[1] + '/' + LALUAN_KOD + 'Kod.gs'), v = /^const VERSI = (\d+);/m.exec(kod), min = /^const ASAS_MIN = (\d+);/m.exec(kod);
+  if (!v || !min || kod.length < 20000 || kod.indexOf('function menuKemasKini(') < 0) throw ralat_('Kod dari GitHub tidak lengkap. Tiada perubahan dibuat.');
+  const versi = Number(v[1]), simpan = kodSimpanan_(), kini = Math.max(VERSI, simpan ? simpan.versi : 0);
+  if (versi <= kini) return 'Kod sudah terkini (versi ' + kini + ').';
+  if (Number(min[1]) > VERSI) throw ralat_('Versi ' + versi + ' perlu ditampal sekali dalam Apps Script. Minta fail kod daripada Claude.');
+  let ok = false;
+  try { const k = muatKod_(kod); ok = k.VERSI === versi && k.ujiKod_() === true; } catch (e) { throw ralat_('Kod baharu gagal ujian: ' + e.message + ' Tiada perubahan dibuat.'); }
+  if (!ok) throw ralat_('Kod baharu gagal ujian. Tiada perubahan dibuat.');
+  simpanKod_(kod, versi);
+  log_('ADMIN', 'Kemas kini kod', 'Versi ' + versi + ' · ' + m[1].slice(0, 7));
+  return 'Kod dikemas kini kepada versi ' + versi + '. Web terus menggunakannya; URL tidak berubah.';
 }
 function menuKemasKini() {
   let t;

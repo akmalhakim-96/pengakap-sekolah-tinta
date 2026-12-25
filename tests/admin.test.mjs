@@ -1,4 +1,4 @@
-import test from 'node:test'; import assert from 'node:assert/strict'; import { mula } from './admin-tiruan.mjs';
+import test from 'node:test'; import assert from 'node:assert/strict'; import { mula } from './admin-tiruan.mjs'; import vm from 'node:vm'; import { readFileSync } from 'node:fs'; import { gzipSync, gunzipSync } from 'node:zlib';
 const K = ['MINGGU', 'TARIKH', 'KATEGORI', 'NAMA UNIT KOKURIKULUM', 'TEMPAT', 'CATATAN'];
 const baru = (p = {}) => mula({ L: { HEBAHAN: [['TAJUK', 'KETERANGAN', 'TARIKH MULA', 'TARIKH TAMAT', 'PAUTAN'], ['Lama', 'x', '', '', '']], TAKWIM: [['TARIKH', 'UNIT', 'TEMPAT', 'AKTIVITI', 'MASA', 'CATATAN', 'TARIKH AKHIR'], ['02/04/2027', 'Pengakap Muda', 'Hall', 'Perjumpaan', '', '', ''], ['05/06/2027', '', 'Hulu Langat', 'Kem', '', '', '']] }, K: { APRIL: [K, ['1', '2-Apr-2027', 'U', 'PENGAKAP MUDA', 'MAKER LAB', ''], ['1', '2-Apr-2027', 'U', 'BSMM', 'HALL', ''], ['2', '9-Apr-2027', 'U', 'PENGAKAP KANAK - KANAK', 'HALL', '']] } }, { SHEET_ID: 'L', KOD_ADMIN: 'BETUL', KOKO_ID: 'K', FOLDER: 'F', ...p });
 test('kod salah ditolak dan disekat selepas 20 kali', () => {
@@ -24,3 +24,13 @@ test('takwim koko: ganti perjumpaan, program admin kekal, selamat diulang', () =
   assert.equal(baru({ KOKO_ID: 'TIADA' }).post({ action: 'takwimKoko' }).ok, false);
 });
 test('pasang: kod dihantar sekali ke emel', () => { const g = baru({ KOD_ADMIN: '' }); g.c.pasang(); g.c.pasang(); assert.equal(g.emel.length, 1); assert.match(g.prop.KOD_ADMIN, /^[A-Z2-9]{10}$/); assert.ok(g.emel[0].body.includes(g.prop.KOD_ADMIN)); });
+test('kemas kini kod: versi baharu disimpan dan digunakan; kod rosak diabaikan', () => {
+  const kod = readFileSync(new URL('../admin-script/Kod.gs', import.meta.url), 'utf8'), v = Number(/^const VERSI = (\d+);/m.exec(kod)[1]), ganti = n => kod.replace(/^const VERSI = \d+;/m, `const VERSI = ${n};`);
+  const g = baru(), U = g.c.Utilities, bait = b => [...b].map(x => x > 127 ? x - 256 : x), versi = () => { g.c._semula(); return JSON.parse(g.c.doGet()).versi; }; let isi = ganti(v + 1);
+  U.newBlob = d => ({ d, getBytes: () => d, getDataAsString: () => String(d) }); U.gzip = b => ({ getBytes: () => bait(gzipSync(b.d)) }); U.ungzip = b => ({ getDataAsString: () => gunzipSync(Buffer.from(b.d)).toString('utf8') });
+  g.c.UrlFetchApp = { fetch: u => ({ getResponseCode: () => 200, getContentText: () => u.startsWith('https://github.com/') ? `003d${'a'.repeat(40)} refs/heads/main\n` : isi }) };
+  vm.runInContext('function _semula() { _kodLive = undefined; }', g.c);   // setiap permintaan sebenar bermula segar
+  assert.equal(versi(), v); assert.match(g.post({ action: 'kemasKini' }).mesej, /dikemas kini/); assert.equal(versi(), v + 1);
+  assert.equal(g.post({ action: 'masuk' }).ok, true); assert.match(g.post({ action: 'masuk', kod: 'x' }).ralat, /tidak sah/); assert.match(g.post({ action: 'kemasKini' }).mesej, /sudah terkini/);
+  isi = ganti(v + 2) + '\nfunction ('; assert.match(g.post({ action: 'kemasKini' }).ralat, /gagal ujian/); assert.equal(versi(), v + 1);
+});

@@ -1,5 +1,5 @@
 'use strict';
-const { test } = require('node:test'), A = require('node:assert/strict'), fs = require('fs'), path = require('path'), crypto = require('crypto');
+const { test } = require('node:test'), A = require('node:assert/strict'), fs = require('fs'), path = require('path'), crypto = require('crypto'), zlib = require('zlib'), vm = require('vm');
 require('../assets/js/gas-tiruan.js');
 const KOD = fs.readFileSync(path.join(__dirname, '../apps-script/Kod.gs'), 'utf8');
 const JPG = '/9j/AAAA', PDF = 'JVBERi0x', TTD = 'M10 10L20 20L30 30L40 40', GOD = 'god-contoh-1', ADMIN = 'admin-contoh-1';
@@ -155,44 +155,42 @@ test('kepandaian perlu nama; kepandaian lain bukan pendua; tarikh setiap murid',
   o.template(); A.ok(o.jana([Object.assign({}, ALI, { butir: 'DIABAIKAN' })]).ok); A.equal(o.senarai()[2].butir, '');
 });
 // ---------- Kemas kini kod ----------
-const SHA = 'a'.repeat(40), MANIFES = fs.readFileSync(path.join(__dirname, '../apps-script/appsscript.json'), 'utf8');
-/** Projek Apps Script & GitHub tiruan. ubah: {kod, tolak: 'POST /versions' …, tanpaWeb, props} */
-function projek(ubah) {
-  ubah = ubah || {};
-  const g = GasTiruan.cipta({ senyap: true, props: Object.assign({ ADMIN_ID: 'utama', MASTER_ID: 'm', FOLDER: 'f', KOD_ADMIN: ADMIN, GOD_MASTER: GOD }, ubah.props), helai: { utama: {} } });
-  const P = { fail: [{ name: 'appsscript', type: 'JSON', source: JSON.stringify({ timeZone: 'Asia/Kuala_Lumpur', webapp: { access: 'ANYONE_ANONYMOUS', executeAs: 'USER_DEPLOYING' }, oauthScopes: ['skop-lama'] }) }, { name: 'Code', type: 'SERVER_JS', source: 'function doGet () {} // kod lama' }, { name: 'Lain', type: 'SERVER_JS', source: 'const X = 1;' }], versi: 3, web: [], tulis: 0, url: [] };
-  const jawab = (kod, teks) => ({ getResponseCode: () => kod, getContentText: () => typeof teks === 'string' ? teks : JSON.stringify(teks) });
-  g.ambil = (u, o) => {
-    P.url.push(u);
+const SHA = 'a'.repeat(40), VERSI = Number(/^const VERSI = (\d+);/m.exec(KOD)[1]), ganti = (n, k) => (k || KOD).replace(/^const VERSI = \d+;/m, `const VERSI = ${n};`);
+/** Projek dengan GitHub tiruan. Dijalankan dalam konteks global sendiri kerana kod tersimpan dimuat melalui new Function. */
+function projek(kod, props) {
+  const g = GasTiruan.cipta({ senyap: true, props: Object.assign({ ADMIN_ID: 'utama', MASTER_ID: 'master', FOLDER: 'f', KOD_ADMIN: ADMIN, GOD_MASTER: GOD }, props), helai: { utama: {}, master: { 'SEMUA MURID': JSON.parse(JSON.stringify(MURID)) } } });
+  const S = g.keadaan, P = { kod, url: [], S }, bait = b => Array.from(b, x => x > 127 ? x - 256 : x), U = g.servis.Utilities;
+  g.servis.Utilities = Object.assign({}, U, { newBlob: d => ({ d, getBytes: () => d, getDataAsString: () => String(d) }), gzip: b => ({ getBytes: () => bait(zlib.gzipSync(b.d)) }), ungzip: b => ({ getDataAsString: () => zlib.gunzipSync(Buffer.from(b.d)).toString('utf8') }),
+    base64Encode: b => Buffer.from(b.map(x => x & 255)).toString('base64'), base64Decode: t => bait(Buffer.from(t, 'base64')) });
+  g.ambil = u => {
+    P.url.push(u); const jawab = (k, t) => ({ getResponseCode: () => k, getContentText: () => t });
     if (u.startsWith('https://github.com/')) return jawab(200, `001e# service=git-upload-pack\n0000${'b'.repeat(40)} refs/heads/lain\n003d${SHA} refs/heads/main\n`);
-    if (u.startsWith('https://raw.')) { A.ok(u.includes(`/pengakap-sekolah-tinta/${SHA}/sijil/apps-script/`)); return jawab(200, u.endsWith('.json') ? MANIFES : ubah.kod === undefined ? KOD : ubah.kod); }
-    const l = o.method + ' ' + u.split('/SKRIP')[1]; A.equal(o.headers.Authorization, 'Bearer token');
-    if (ubah.tolak && l.startsWith(ubah.tolak)) return jawab(403, ubah.sebab || 'insufficient scope');
-    const b = o.payload && JSON.parse(o.payload);
-    if (l === 'get /content') return jawab(200, { files: P.fail });
-    if (l === 'put /content') { P.fail = b.files; P.tulis++; return jawab(200, {}); }
-    if (l === 'post /versions') return jawab(200, { versionNumber: ++P.versi });
-    if (l === 'get /deployments') return jawab(200, { deployments: [{ deploymentId: 'HEAD', deploymentConfig: {}, entryPoints: [{ entryPointType: 'WEB_APP' }] }].concat(ubah.tanpaWeb ? [] : [{ deploymentId: 'D1', deploymentConfig: { versionNumber: 3 }, entryPoints: [{ entryPointType: 'WEB_APP' }] }]) });
-    if (l.startsWith('put /deployments/')) { P.web.push([l.split('/').pop(), b.deploymentConfig.versionNumber]); return jawab(200, {}); }
-    throw new Error('URL tidak dijangka: ' + l);
+    A.equal(u, `https://raw.githubusercontent.com/akmalhakim-96/pengakap-sekolah-tinta/${SHA}/sijil/apps-script/Kod.gs`); return P.kod ? jawab(200, P.kod) : jawab(404, '');
   };
-  const w = GasTiruan.muat(KOD, g, ['menuKemasKini']);
-  return { P, S: g.keadaan, jalan: () => { w.panggil('menuKemasKini'); return g.keadaan.log; } };
+  const segar = () => { const c = vm.createContext(Object.assign({}, g.servis)); vm.runInContext(KOD, c); return c; };
+  P.jalan = () => { segar().menuKemasKini(); return S.log; };
+  P.versi = () => JSON.parse(segar().doGet({}).teks).versi;
+  P.post = b => JSON.parse(segar().doPost({ postData: { contents: JSON.stringify(b) } }).teks);
+  return P;
 }
-test('kemas kini kod: kod & versi baharu, deployment sama, manifes dicantum, fail lain kekal', () => {
-  const x = projek(); A.match(x.jalan(), /^Kod dikemas kini \(aaaaaaa, versi 4\).*URL tidak berubah/);
-  A.deepEqual(x.P.web, [['D1', 4]]); A.equal(x.P.fail[1].name, 'Code'); A.equal(x.P.fail[1].source, KOD); A.equal(x.P.fail[2].source, 'const X = 1;');
-  const m = JSON.parse(x.P.fail[0].source); A.equal(m.webapp.access, 'ANYONE_ANONYMOUS'); A.ok(m.oauthScopes.includes('skop-lama') && m.oauthScopes.includes('https://www.googleapis.com/auth/script.projects')); A.equal(x.S.props.KOD_SHA, SHA);
-  A.match(x.jalan(), /sudah terkini/); A.equal(x.P.tulis, 1);
+test('kemas kini kod: kod baharu disimpan dan terus digunakan oleh web, tanpa Apps Script API', () => {
+  const x = projek(ganti(VERSI + 1)); A.equal(x.versi(), VERSI);
+  A.match(x.jalan(), new RegExp(`dikemas kini kepada versi ${VERSI + 1}`)); A.equal(x.versi(), VERSI + 1); A.equal(x.post({ action: 'urusData', kod: ADMIN }).versi, VERSI + 1); A.match(x.post({ action: 'urusData', kod: 'x' }).ralat, /Kod admin/);
+  A.ok(Object.values(x.S.props).every(v => String(v).length < 9000)); A.ok(!x.url.some(u => /googleapis/.test(u)));
+  A.match(x.jalan(), /sudah terkini/); x.S.cache = {}; A.equal(x.versi(), VERSI + 1, 'tanpa cache');
+  x.kod = ganti(VERSI + 2); x.jalan(); A.equal(x.versi(), VERSI + 2); A.equal(JSON.parse(x.S.props.KOD_ISI).slot, 'B');
 });
-test('kemas kini kod: kod rosak, tidak lengkap, belum pasang atau API tertutup → tiada perubahan', () => {
-  [[{ kod: KOD.slice(0, 25000) }, /tidak lengkap/], [{ kod: KOD + '\nfunction (' }, /ada ralat/], [{ props: { FOLDER: '' } }, /Belum ditetapkan: FOLDER/], [{ tolak: 'get /content', sebab: 'User has not enabled the Apps Script API' }, /usersettings/], [{ tolak: 'put /content' }, /Kebenaran belum lengkap/]].forEach(([u, re]) => {
-    const x = projek(u); A.match(x.jalan(), re); A.equal(x.P.tulis, 0); A.equal(x.P.web.length, 0); A.match(x.P.fail[1].source, /kod lama/);
-  });
+test('kemas kini kod: gagal atau tidak sesuai → tiada perubahan', () => {
+  const n = ganti(VERSI + 1);
+  [[KOD, /sudah terkini/], [ganti(VERSI - 1), /sudah terkini/], ['', /tidak dapat dicapai \(404\)/], [n.slice(0, 25000), /tidak lengkap/], [n + '\nfunction (', /gagal ujian/], [n.replace('function ujiKod_() {', 'function ujiKod_() { return false;'), /gagal ujian/],
+    [n.replace(/^const ASAS_MIN = \d+;/m, `const ASAS_MIN = ${VERSI + 1};`), /perlu ditampal/], [n, /Belum ditetapkan: FOLDER/, { FOLDER: '' }]].forEach(([k, re, p]) => { const x = projek(k, p); A.match(x.jalan(), re); A.equal(x.S.props.KOD_ISI, undefined); A.equal(x.versi(), VERSI); });
 });
-test('kemas kini kod: versi gagal → kod asal dipulihkan; tiada Web App → dimaklumkan', () => {
-  const x = projek({ tolak: 'post /versions' }); A.match(x.jalan(), /tidak selesai/); A.equal(x.P.tulis, 2); A.match(x.P.fail[1].source, /kod lama/); A.equal(x.P.web.length, 0);
-  A.match(projek({ tanpaWeb: true }).jalan(), /Web App belum ada/);
+test('kemas kini kod: kod tersimpan rosak → kod asas digunakan dan boleh dibaiki', () => {
+  const x = projek(ganti(VERSI + 1)); x.jalan(); x.S.cache = {}; x.S.props.KOD_ISI_A0 = 'rosak'; A.equal(x.versi(), VERSI);
+  x.kod = ganti(VERSI + 2); A.match(x.jalan(), /dikemas kini/); A.equal(x.versi(), VERSI + 2);
+});
+test('setiap fungsi dalam PINTU menyerahkan kerja kepada kod terkini', () => {
+  const p = /const PINTU = \[(.*)\]/.exec(KOD)[1].match(/\w+/g); p.forEach(f => A.match(KOD, new RegExp(`function ${f}\\(e?\\) \\{\\n  const baharu = pintu_\\('${f}'\\); if \\(baharu\\) return baharu\\(e?\\);`), f));
 });
 test('God Master menukar kod admin dan God Master sendiri; nilai tidak ditulis dalam emel atau log', () => {
   const o = sistem(), t = (jenis, baru, god) => o.w.post({ action: 'tukarRahsia', jenis, baru, godMaster: god === undefined ? GOD : god });
