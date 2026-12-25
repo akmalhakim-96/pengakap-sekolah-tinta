@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var A = window.Asas, J = window.Sijil, $ = A.$, esc = A.esc, app = $('#app');
-  var TAB = { jana: 'Jana sijil', senarai: 'Senarai', template: 'Template', pelulus: 'Pelulus' };
+  var TAB = { jana: 'Jana sijil', senarai: 'Senarai', template: 'Template', pelulus: 'Pelulus', password: 'Password' };
   var STATUS = { 'MENUNGGU COORDINATOR': 'Menunggu Coordinator', 'MENUNGGU PRINCIPAL': 'Menunggu Principal', SIAP: 'Siap', DITOLAK: 'Ditolak', BATAL: 'Dibatalkan' };
   var PERANAN = { COORDINATOR: 'Coordinator Kokurikulum', PRINCIPAL: 'Principal' };
   var kod = A.ambil('pg_kod'), D = null, tab = 'jana', mesej = '', sibuk = '', teksDrive = '';
@@ -161,19 +161,50 @@
     return '<div class="dua-lajur">' + Object.keys(PERANAN).map(function (p) {
       var o = D.pelulus[p], st = o.aktif ? (o.nama && o.ttd ? 'Sedia meluluskan' : 'Belum isi nama dan tandatangan') : o.kod ? 'Menunggu pelulus guna kod' : 'Belum aktif', k = KOD && KOD.p === p ? KOD : null;
       return '<section class="kad"><h2>' + PERANAN[p] + '</h2><p><span class="status status-' + (o.aktif && o.nama && o.ttd ? 'siap' : 'coordinator') + '">' + st + '</span></p>' + (o.nama ? '<p data-asal><strong>' + esc(o.nama) + '</strong></p>' : '') + (o.ttd ? '<svg class="ttd-kecil" viewBox="0 0 400 130" aria-hidden="true"><path d="' + esc(o.ttd) + '"/></svg>' : '') +
-        (k ? '<p class="nota">Kod sekali guna, sah 7 hari. Salin sekarang; ia tidak dipapar lagi.</p><p class="kod-besar"><code>' + esc(k.kod) + '</code><button type="button" class="btn btn-garis btn-kecil" data-salin="' + esc(k.kod) + '">Salin</button></p><form data-emel="' + p + '"><label for="em-' + p + '">Emel pelulus</label><input id="em-' + p + '" type="email" value="' + esc(o.emel) + '" required><p class="nota">Pelulus dimaklumkan melalui emel ini apabila ada sijil menunggu.</p><button class="btn btn-hijau" type="submit">Hantar ke emel</button></form>'
-          : '<button type="button" class="btn btn-garis" data-kod="' + p + '">Jana kod sekali guna</button>') + '</section>';
+        (k ? '<p class="nota">Kod sekali guna, sah 7 hari. Ia tidak dipapar lagi selepas ini.</p><p class="kod-besar"><code>' + esc(k.kod) + '</code><button type="button" class="btn btn-garis btn-kecil" data-salin="' + esc(k.kod) + '">Salin</button></p>' : '') +
+        '<form data-emel="' + p + '"><label for="em-' + p + '">Emel pelulus</label><input id="em-' + p + '" type="email" autocomplete="off" value="' + esc(k ? k.emel : o.emel) + '" placeholder="nama@sekolahtinta.edu.my" required><p class="nota">Kod dihantar ke emel ini. Pelulus juga dimaklumkan di sini apabila ada sijil menunggu.</p><button class="btn btn-hijau" type="submit">' + (k ? 'Hantar semula kod ini' : 'Jana & hantar kod ke emel') + '</button></form>' +
+        (k ? '' : '<button type="button" class="btn btn-teks" data-kod="' + p + '">Jana kod tanpa emel</button>') + '</section>';
     }).join('') + '</div><p class="nota"><span>Halaman kelulusan</span>: <code>' + esc(asas) + 'lulus.html</code> <button type="button" class="btn btn-teks btn-kecil" data-salin="' + esc(asas) + 'lulus.html">Salin pautan</button></p>';
   }
-  function dlgKod(p) {
-    var d = A.dialog('<form><h2>' + PERANAN[p] + '</h2><p class="nota">Pelulus akan mula semula: password, nama dan tandatangan lama dipadam. Sijil yang sudah diluluskan tidak berubah.</p><label for="k-god">Password God Master</label><input id="k-god" type="password" autocomplete="off" required><div id="k-mesej"></div><div class="tindakan"><button class="btn btn-hijau" type="submit">Jana kod</button><button type="button" class="btn btn-garis" data-tutup>Batal</button></div></form>');
-    $('form', d).addEventListener('submit', function (e) { e.preventDefault(); var b = $('button[type=submit]', d); b.disabled = true; post({ action: 'pelulusKod', peranan: p, godMaster: $('#k-god', d).value }).then(function (r) { KOD = { p: p, kod: r.kod }; d.close(); return muat(); }).catch(function (x) { b.disabled = false; $('#k-mesej', d).innerHTML = A.notis('salah', x.message); }); });
+  function hantarKod(p, emel, k) { return post({ action: 'pelulusEmel', peranan: p, emel: emel, kodSekali: k }); }
+  /** Jana kod (God Master); jika emel diisi, terus hantar. Kod kekal dipapar supaya tidak hilang jika emel gagal. */
+  function dlgKod(p, emel) {
+    var o = D.pelulus[p], d = A.dialog('<form><h2>' + PERANAN[p] + '</h2>' + (emel ? '<p data-asal>' + esc(emel) + '</p>' : '') + (o.aktif || o.kod ? '<p class="nota">Pelulus akan mula semula: password, nama dan tandatangan lama dipadam. Sijil yang sudah diluluskan tidak berubah.</p>' : '') + '<label for="k-god">Password God Master</label><input id="k-god" type="password" autocomplete="off" required><div id="k-mesej"></div><div class="tindakan"><button class="btn btn-hijau" type="submit">' + (emel ? 'Hantar kod' : 'Jana kod') + '</button><button type="button" class="btn btn-garis" data-tutup>Batal</button></div></form>');
+    $('form', d).addEventListener('submit', function (e) {
+      e.preventDefault(); var b = $('button[type=submit]', d); b.disabled = true; b.textContent = 'Menghantar…';
+      post({ action: 'pelulusKod', peranan: p, godMaster: $('#k-god', d).value }).then(function (r) {
+        KOD = { p: p, kod: r.kod, emel: emel || o.emel };
+        return (emel ? hantarKod(p, emel, r.kod).then(function (x) { mesej = A.notis('baik', x.mesej); }, function (x) { mesej = A.notis('salah', x.message); }) : Promise.resolve()).then(function () { d.close(); return muat(); });
+      }).catch(function (x) { b.disabled = false; b.textContent = emel ? 'Hantar kod' : 'Jana kod'; $('#k-mesej', d).innerHTML = A.notis('salah', x.message); });
+    });
+  }
+
+  // ---------- PASSWORD (God Master) ----------
+  function medanRahsia(j) {
+    var god = j === 'GOD_MASTER';
+    return '<label for="r-god-' + j + '">' + (god ? 'God Master sekarang' : 'Password God Master') + '</label><input id="r-god-' + j + '" name="god" type="password" autocomplete="off" required><label for="r-baru-' + j + '">' + (god ? 'God Master baharu' : 'Kod admin baharu') + '</label><input id="r-baru-' + j + '" name="baru" type="password" autocomplete="new-password" minlength="8" required><label for="r-ulang-' + j + '">Taip sekali lagi</label><input id="r-ulang-' + j + '" name="ulang" type="password" autocomplete="new-password" minlength="8" required><div class="r-mesej"></div>';
+  }
+  function viewPassword() {
+    return '<div class="dua-lajur"><form class="kad" data-rahsia="KOD_ADMIN"><h2>Tukar kod admin</h2><p class="nota">Untuk masuk ke halaman Urus sijil.</p>' + medanRahsia('KOD_ADMIN') + '<button class="btn btn-hijau" type="submit">Tukar kod admin</button></form>' +
+      '<form class="kad" data-rahsia="GOD_MASTER"><h2>Tukar God Master</h2><p class="nota">Untuk batal sijil siap, jana kod pelulus dan tukar password di sini.</p>' + medanRahsia('GOD_MASTER') + '<button class="btn btn-hijau" type="submit">Tukar God Master</button></form></div><p class="nota">Minimum 8 aksara. Jika terlupa God Master, tetapkan semula dalam Google Sheet: menu Sijil Pengakap › Tetapkan God Master.</p>';
+  }
+  /** siap(kod admin baharu | '') selepas berjaya */
+  function tukarRahsia(f, siap) {
+    var j = f.getAttribute('data-rahsia'), v = f.elements, b = $('button[type=submit]', f), m = $('.r-mesej', f), baru = v.baru.value.trim();
+    if (baru !== v.ulang.value.trim()) { m.innerHTML = A.notis('salah', 'Dua password itu tidak sama.'); return; }
+    b.disabled = true; m.innerHTML = '';
+    A.API.post({ action: 'tukarRahsia', jenis: j, godMaster: v.god.value, baru: baru }).then(function (r) { siap(j === 'KOD_ADMIN' ? baru : '', r.mesej); })
+      .catch(function (x) { b.disabled = false; m.innerHTML = A.notis('salah', /tidak dikenali/.test(x.message) ? 'Dalam Google Sheet, tekan menu Sijil Pengakap › Kemas kini kod dahulu, kemudian cuba lagi.' : x.message); });
+  }
+  function dlgLupa() {
+    var d = A.dialog('<form data-rahsia="KOD_ADMIN"><h2>Lupa kod admin</h2><p class="nota">Tetapkan kod admin baharu dengan God Master.</p>' + medanRahsia('KOD_ADMIN') + '<div class="tindakan"><button class="btn btn-hijau" type="submit">Tukar kod admin</button><button type="button" class="btn btn-garis" data-tutup>Batal</button></div></form>');
+    $('form', d).addEventListener('submit', function (e) { e.preventDefault(); tukarRahsia(e.target, function (k, t) { d.close(); kod = k; A.simpan('pg_kod', k); mesej = A.notis('baik', t); muat().catch(salah); }); });
   }
 
   // ---------- Rangka ----------
   function render() {
-    if (!D) { app.innerHTML = mesej + (kod && sibuk !== 'gagal' && !mesej ? '<p class="kosong">Memuatkan…</p>' : '<form id="f-masuk" class="kad sempit"><h1>Urus sijil</h1><input type="text" name="username" value="admin" autocomplete="username" hidden><label for="kod">Kod admin</label><input id="kod" type="password" autocomplete="current-password" required><button class="btn btn-hijau btn-besar" type="submit">Masuk</button></form>'); mesej = ''; return; }
-    app.innerHTML = '<nav class="tab"><div>' + Object.keys(TAB).map(function (t) { return '<button type="button" data-tab="' + t + '"' + (t === tab ? ' aria-current="page"' : '') + '>' + TAB[t] + '</button>'; }).join('') + '</div></nav><div class="isi">' + mesej + '<p id="drive" class="notis notis-baik" role="status"' + (teksDrive ? '' : ' hidden') + '>' + esc(teksDrive) + '</p>' + { jana: viewJana, senarai: viewSenarai, template: viewTemplate, pelulus: viewPelulus }[tab]() + '</div><p class="keluar"><button type="button" class="btn btn-teks" data-segar>Muat semula</button><button type="button" class="btn btn-teks" data-keluar>Log keluar</button></p>';
+    if (!D) { app.innerHTML = mesej + (kod && sibuk !== 'gagal' && !mesej ? '<p class="kosong">Memuatkan…</p>' : '<form id="f-masuk" class="kad sempit"><h1>Urus sijil</h1><input type="text" name="username" value="admin" autocomplete="username" hidden><label for="kod">Kod admin</label><input id="kod" type="password" autocomplete="current-password" required><button class="btn btn-hijau btn-besar" type="submit">Masuk</button><button type="button" class="btn btn-teks" data-lupa>Lupa kod admin</button></form>'); mesej = ''; return; }
+    app.innerHTML = '<nav class="tab"><div>' + Object.keys(TAB).map(function (t) { return '<button type="button" data-tab="' + t + '"' + (t === tab ? ' aria-current="page"' : '') + '>' + TAB[t] + '</button>'; }).join('') + '</div></nav><div class="isi">' + mesej + '<p id="drive" class="notis notis-baik" role="status"' + (teksDrive ? '' : ' hidden') + '>' + esc(teksDrive) + '</p>' + { jana: viewJana, senarai: viewSenarai, template: viewTemplate, pelulus: viewPelulus, password: viewPassword }[tab]() + '</div><p class="keluar"><button type="button" class="btn btn-teks" data-segar>Muat semula</button><button type="button" class="btn btn-teks" data-keluar>Log keluar</button></p>';
     mesej = ''; if (E) bukaSusun();
   }
   document.addEventListener('click', function (e) {
@@ -193,7 +224,8 @@
     else if ((x = v('edit'))) sunting(x);
     else if (b.hasAttribute('data-balik')) { if (!bolehTinggal()) return; E = null; render(); }
     else if (b.hasAttribute('data-simpan-t')) simpanTemplate();
-    else if ((x = v('kod'))) dlgKod(x);
+    else if ((x = v('kod'))) dlgKod(x, '');
+    else if (b.hasAttribute('data-lupa')) dlgLupa();
     else if ((x = v('salin'))) navigator.clipboard.writeText(x).then(function () { b.textContent = 'Disalin'; });
   });
   document.addEventListener('change', function (e) {
@@ -215,7 +247,12 @@
     if (f.id === 'f-masuk') { kod = $('#kod').value.trim(); var b = $('button', f); b.disabled = true; b.textContent = 'Sebentar…'; muat().then(function () { A.simpan('pg_kod', kod); }).catch(salah); }
     else if (f.id === 'f-tampal') { var l = window.bacaTampal($('#g-teks').value); if (!l.length) { mesej = A.notis('salah', 'Tampal senarai dahulu.'); render(); return; } padan(l); }
     else if (f.id === 'f-satu') padan([{ nama: $('#g-nama').value, no: $('#g-no').value }]).then(function () { var n = $('#g-nama'); if (n) n.focus(); });
-    else if (f.hasAttribute('data-emel')) { var p = f.getAttribute('data-emel'), k = $('button', f), em = $('input', f).value; k.disabled = true; post({ action: 'pelulusEmel', peranan: p, emel: em, kodSekali: KOD.kod }).then(function (r) { D.pelulus[p].emel = em; mesej = A.notis('baik', r.mesej); render(); }).catch(salah); }
+    else if (f.hasAttribute('data-rahsia')) tukarRahsia(f, function (k, t) { if (k) { kod = k; A.simpan('pg_kod', k); } mesej = A.notis('baik', t); render(); window.scrollTo(0, 0); });
+    else if (f.hasAttribute('data-emel')) {
+      var p = f.getAttribute('data-emel'), em = $('input', f).value.trim(), k = $('button', f);
+      if (!KOD || KOD.p !== p) { dlgKod(p, em); return; }
+      k.disabled = true; KOD.emel = em; hantarKod(p, em, KOD.kod).then(function (r) { D.pelulus[p].emel = em; mesej = A.notis('baik', r.mesej); render(); }).catch(salah);
+    }
   });
   window.addEventListener('beforeunload', function (e) { if ((E && E.ubah) || G.baris.length) { e.preventDefault(); e.returnValue = ''; } });
   if (kod) { render(); muat().catch(salah); } else render();

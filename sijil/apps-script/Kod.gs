@@ -198,7 +198,7 @@ function doGet(e) {
   return jawab_(() => p.action === 'cari' ? cari_(p.q) : p.action === 'sijil' ? sijilAwam_(p.s) : p.action === 'pdf' ? pdfAwam_(p.s) : { ok: true, nama: 'Sijil Pengakap · Sekolah Tinta' });
 }
 const LALUAN_ADMIN = { urusData: () => urusData_(), padan: padan_, jana: jana_, betulkan: betulkan_, batal: batal_, templateSimpan: templateSimpan_, pelulusKod: pelulusKod_, pelulusEmel: pelulusEmel_ };
-const LALUAN = { lulusMasuk: lulusMasuk_, lulusAktif: lulusAktif_, lulusData: lulusData_, lulusTtd: lulusTtd_, lulusPutus: lulusPutus_, templateImej: templateImej_, sijilFail: sijilFail_ };
+const LALUAN = { lulusMasuk: lulusMasuk_, lulusAktif: lulusAktif_, lulusData: lulusData_, lulusTtd: lulusTtd_, lulusPutus: lulusPutus_, templateImej: templateImej_, sijilFail: sijilFail_, tukarRahsia: tukarRahsia_ };
 function doPost(e) {
   return jawab_(() => {
     let b;
@@ -216,6 +216,21 @@ function semakAdmin_(b) {
 function semakGod_(p) {
   const g = prop_('GOD_MASTER');
   if (!g || String(p || '').trim() !== g) { Utilities.sleep(1500); throw ralat_('Password God Master salah.'); }
+}
+const RAHSIA = { KOD_ADMIN: 'Kod admin', GOD_MASTER: 'God Master' };
+/** God Master sahaja (tanpa kod admin, jadi boleh diguna jika kod admin terlupa): tukar kod admin atau God Master. */
+function tukarRahsia_(b) {
+  const j = String(b.jenis || ''), baru = String(b.baru || '').trim(), gagal = hadCubaan_('GOD');
+  if (!Object.prototype.hasOwnProperty.call(RAHSIA, j)) throw ralat_('Pilihan tidak sah.');
+  try { semakGod_(b.godMaster); } catch (e) { gagal(); throw e; }
+  if (baru.length < 8 || baru.length > 100) throw ralat_('Mesti sekurang-kurangnya 8 aksara.');
+  if (baru === prop_(j)) throw ralat_('Sama dengan yang sedia ada. Pilih yang lain.');
+  if (baru === prop_(j === 'KOD_ADMIN' ? 'GOD_MASTER' : 'KOD_ADMIN')) throw ralat_('Kod admin dan God Master mesti berlainan.');
+  setProp_(j, baru);
+  log_('ADMIN', 'Tukar ' + RAHSIA[j], '');
+  const kepada = prop_('EMEL_ADMIN');   // makluman sahaja; nilai baharu tidak ditulis dalam emel
+  if (kepada) { try { emel_(kepada, RAHSIA[j] + ' Sijil Pengakap telah ditukar', [RAHSIA[j] + ' baru sahaja ditukar melalui halaman Urus sijil.', 'Jika bukan anda, tukar semula segera melalui menu Sijil Pengakap dalam Google Sheet.']); } catch (e) { console.warn('Emel makluman: ' + e.message); } }
+  return { ok: true, mesej: RAHSIA[j] + ' sudah ditukar.' };
 }
 /** Dua kumpulan yang boleh melihat template kosong & menyimpan PDF: Sir (kod) atau pelulus (sesi). */
 function semakDalaman_(b) { if (b.sesi) perananSesi_(b.sesi); else semakAdmin_(b); }
@@ -547,7 +562,7 @@ function sijilFail_(b) {
 
 // ===== 10. EMEL =====
 function emel_(kepada, tajuk, baris, kod) {
-  const pautan = WEB + (tajuk.indexOf('ditolak') >= 0 ? 'urus' : 'lulus');
+  const pautan = WEB + (/ditolak|ditukar/.test(tajuk) ? 'urus' : 'lulus');
   const html = '<div style="background:#eef4ee;padding:24px 12px;font-family:Arial,Helvetica,sans-serif"><div style="max-width:540px;margin:0 auto;background:#fff;border-radius:14px;overflow:hidden">' +
     '<div style="background:#0F3D2A;color:#fff;padding:18px 22px;font-size:18px;font-weight:bold">Sijil Pengakap <span style="font-weight:normal;color:#F3C94B">· Sekolah Tinta</span></div>' +
     '<div style="padding:22px;font-size:15px;line-height:1.6;color:#17261d">Assalamualaikum dan salam sejahtera,<br><br>' + baris.map(esc_).join('<br>') +

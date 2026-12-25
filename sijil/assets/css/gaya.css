@@ -45,7 +45,7 @@ input[type=checkbox] { width: 22px; height: 22px; flex: none; margin: 0; accent-
 .notis { margin: 0 0 16px; padding: 12px 14px; border-radius: var(--bulat); font-size: 15px; } main > .notis { width: min(480px, 100% - 32px); margin: 20px auto 0; }
 .notis-baik { background: #DFF3E6; color: #0B4A2D; } .notis-salah { background: #FCE4E1; color: #7E1710; } .notis-amaran { background: #FFF3CC; color: #5A4300; }
 .kad { margin: 0; padding: 22px; border: 1px solid var(--garis); border-radius: 16px; } main > .kad { width: calc(100% - 32px); margin: 32px auto 0; }
-.kad h1, .kad h2 { margin-bottom: 14px; } .kad input, form > input { margin-bottom: 14px; } form.kad .btn { width: 100%; } .susun { display: grid; gap: 10px; }
+.kad form { margin: 0; } .kad h1, .kad h2 { margin-bottom: 14px; } .kad input, form > input { margin-bottom: 14px; } form.kad .btn { width: 100%; } .susun { display: grid; gap: 10px; }
 .tajuk { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; margin: 0 0 18px; } .tajuk .nota { margin: 6px 0 0; }
 .segmen { display: inline-flex; margin: 0 0 14px; padding: 3px; border-radius: var(--bulat); background: #E4ECE6; }
 .segmen button { min-height: 40px; padding: 6px 14px; border: 0; border-radius: 8px; background: none; color: var(--dakwat); font: 600 14px/1.2 Archivo, sans-serif; cursor: pointer; } .segmen [aria-pressed=true] { background: #fff; box-shadow: 0 1px 3px rgba(15,61,42,.25); }

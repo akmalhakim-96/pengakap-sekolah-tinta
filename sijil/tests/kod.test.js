@@ -194,3 +194,12 @@ test('kemas kini kod: versi gagal → kod asal dipulihkan; tiada Web App → dim
   const x = projek({ tolak: 'post /versions' }); A.match(x.jalan(), /tidak selesai/); A.equal(x.P.tulis, 2); A.match(x.P.fail[1].source, /kod lama/); A.equal(x.P.web.length, 0);
   A.match(projek({ tanpaWeb: true }).jalan(), /Web App belum ada/);
 });
+test('God Master menukar kod admin dan God Master sendiri; nilai tidak ditulis dalam emel atau log', () => {
+  const o = sistem(), t = (jenis, baru, god) => o.w.post({ action: 'tukarRahsia', jenis, baru, godMaster: god === undefined ? GOD : god });
+  A.match(t('KOD_ADMIN', 'kod-baharu-1', 'salah').ralat, /God Master salah/); A.match(t('KOD_ADMIN', 'kod-baharu-1', ADMIN).ralat, /salah/, 'kod admin tidak cukup');
+  A.match(t('KOD_ADMIN', 'pendek').ralat, /8 aksara/); A.match(t('KOD_ADMIN', GOD).ralat, /berlainan/); A.match(t('ADMIN_ID', 'sesuatu-lain').ralat, /tidak sah/); A.equal(o.S.props.KOD_ADMIN, ADMIN);
+  A.ok(t('KOD_ADMIN', ' kod-baharu-1 ').ok); A.match(o.admin({ action: 'urusData' }).ralat, /Kod admin/); A.ok(o.w.post({ action: 'urusData', kod: 'kod-baharu-1' }).ok);
+  A.ok(t('GOD_MASTER', 'god-baharu-1').ok); A.match(t('KOD_ADMIN', 'kod-lain-123').ralat, /salah/); A.ok(t('KOD_ADMIN', 'kod-lain-123', 'god-baharu-1').ok);
+  A.equal(o.S.emel.length, 3); A.match(o.S.emel[0].subject, /ditukar/); A.match(o.S.emel[0].body, /sijil\/urus/); A.ok(!/kod-baharu|god-baharu|kod-lain/.test(JSON.stringify([o.S.emel, o.S.helai.utama.LOG])));
+  for (let i = 0; i < 15; i++) t('KOD_ADMIN', 'x', 'teka' + i); A.match(t('KOD_ADMIN', 'kod-lain-999', 'god-baharu-1').ralat, /Terlalu banyak/);
+});
