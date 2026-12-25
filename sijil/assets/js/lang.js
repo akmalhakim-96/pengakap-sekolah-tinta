@@ -5,7 +5,7 @@
 (function (root) {
   'use strict';
   var KAMUS = {
-    'Sijil Pengakap': 'Scout Certificates', 'Sekolah Tinta': 'Sekolah Tinta', 'Unit Kokurikulum Sekolah Tinta': 'Co-curricular Unit, Sekolah Tinta',
+    'Sijil Pengakap': 'Scout Certificates', 'Sekolah Tinta': 'Sekolah Tinta', 'Laman Pengakap Sekolah Tinta': 'Sekolah Tinta Scouts website', 'Unit Kokurikulum Sekolah Tinta': 'Co-curricular Unit, Sekolah Tinta',
     'Mod contoh, murid rekaan.': 'Sample mode, made-up students.', 'Kod admin & God Master:': 'Admin code & God Master:', 'Password pelulus:': 'Approver password:', 'Set semula': 'Reset',
     'Tutup': 'Close', 'Batal': 'Cancel', 'Semua': 'All', 'Nama': 'Name', 'Kelas': 'Class', 'Tarikh': 'Date', 'Lencana': 'Badge', 'Status': 'Status', 'No. sijil': 'Certificate no.', 'Masuk': 'Log in', 'Log keluar': 'Log out',
     'Memuatkan…': 'Loading…', 'Sebentar…': 'One moment…', 'Menyimpan…': 'Saving…', 'Muat semula': 'Refresh', 'Password': 'Password', 'Lihat': 'View', 'Padam': 'Clear', 'Buang': 'Remove', 'Tukar': 'Change',

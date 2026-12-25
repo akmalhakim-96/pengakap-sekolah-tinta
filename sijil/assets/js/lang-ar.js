@@ -3,7 +3,7 @@
   'use strict';
   root.PengakapArab = {
     KAMUS: {
-      'Sijil Pengakap': 'شهادات الكشافة', 'Sekolah Tinta': 'مدرسة تينتا', 'Unit Kokurikulum Sekolah Tinta': 'وحدة الأنشطة اللاصفية، مدرسة تينتا', 'Tutup': 'إغلاق', 'Memuatkan…': 'جارٍ التحميل…',
+      'Sijil Pengakap': 'شهادات الكشافة', 'Sekolah Tinta': 'مدرسة تينتا', 'Laman Pengakap Sekolah Tinta': 'موقع كشافة مدرسة تينتا', 'Unit Kokurikulum Sekolah Tinta': 'وحدة الأنشطة اللاصفية، مدرسة تينتا', 'Tutup': 'إغلاق', 'Memuatkan…': 'جارٍ التحميل…',
       'Cari sijil lencana anak anda': 'ابحث عن شهادات شارات طفلك', 'Taip nama anak. Sijil keluar di sini sebaik sahaja diluluskan sekolah.': 'اكتب اسم طفلك. تظهر الشهادات هنا فور اعتمادها من المدرسة.', 'Nama anak': 'اسم الطفل', 'cth. Aisyah binti Ahmad': 'مثال: Aisyah binti Ahmad',
       'Cari': 'بحث', 'Mencari…': 'جارٍ البحث…', 'Muat turun PDF': 'تنزيل PDF', 'Menyediakan PDF…': 'جارٍ تجهيز PDF…', 'Lihat sijil': 'عرض الشهادة', 'PDF sedang disediakan': 'ملف PDF قيد التجهيز', 'Tiada sijil siap untuk nama ini.': 'لا توجد شهادات جاهزة لهذا الاسم.',
       'Semak ejaan nama. Sijil yang masih menunggu kelulusan belum dipaparkan.': 'تحقق من كتابة الاسم. الشهادات التي تنتظر الاعتماد لا تظهر بعد.', 'Menyemak sijil…': 'جارٍ التحقق من الشهادة…', 'Sijil sah': 'شهادة صحيحة', 'Sijil tidak sah': 'شهادة غير صحيحة',

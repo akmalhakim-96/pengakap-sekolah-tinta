@@ -19,7 +19,7 @@ p { margin: 0 0 12px; } small { display: block; color: var(--redup); font-size: 
 .kepala { display: flex; align-items: center; gap: 12px; padding: 10px max(16px, calc((100vw - 1080px) / 2)); background: var(--hutan); color: #fff; }
 .jenama { display: flex; align-items: center; gap: 12px; color: #fff; text-decoration: none; font: 600 21px/1.1 'Barlow Condensed', Cairo, sans-serif; }
 .jenama img { width: 40px; height: 40px; object-fit: contain; padding: 3px; border-radius: 50%; background: #fff; }
-.kaki { padding: 28px 16px; color: var(--redup); font-size: 14px; text-align: center; }
+.kaki { padding: 28px 16px; color: var(--redup); font-size: 14px; text-align: center; } .kaki a { color: var(--hijau); font-weight: 600; } .kaki p { margin: 0 0 8px; }
 .isi { width: min(1080px, 100% - 32px); margin: 24px auto 0; }
 .sempit { max-width: 480px; }
 .kosong { padding: 40px 16px; color: var(--redup); text-align: center; } .kosong strong { color: var(--dakwat); font-size: 18px; }
