@@ -1,0 +1,2 @@
+const {chromium}=require('playwright'),fs=require('fs');(async()=>{const J=JSON.parse(fs.readFileSync(process.argv[2])),N=1400,b=await chromium.launch(),p=await b.newPage({viewport:{width:N,height:N}});
+for(const j of J){await p.setContent(`<body style="margin:0;background:#000"><svg width="${N}" height="${N}" viewBox="0 0 1000 1000" fill="#fff">${j.svg}</svg>`);await p.screenshot({path:j.fail})}await b.close()})()
