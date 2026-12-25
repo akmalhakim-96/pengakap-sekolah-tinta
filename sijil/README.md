@@ -17,6 +17,7 @@ Selagi `API_URL` dalam `assets/js/config.js` kosong, laman berjalan dalam **mod 
 
 1. **Google Sheet.** Buka <https://sheets.new> dan namakan `Sijil Pengakap`. Jangan kongsi Sheet ini.
 2. **Kod.** Menu *Extensions › Apps Script*. Padam isi `Code.gs`, tampal seluruh isi [`apps-script/Kod.gs`](apps-script/Kod.gs), simpan.
+   ⚙️ *Project Settings* › tanda *Show "appsscript.json"*, kemudian ganti isinya dengan [`apps-script/appsscript.json`](apps-script/appsscript.json).
 3. **Pasang.** Pilih fungsi `pasang` › *Run* › beri kebenaran. Tab, folder Drive dan emel berkala disediakan sendiri; kod admin dan God Master
    dihantar ke emel pemilik. Kemudian muat semula Sheet dan pilih **Sijil Pengakap › Tetapkan master list** (Sheet yang ada tab `SEMUA MURID`).
 4. **Web App.** Dalam Apps Script: *Deploy › New deployment › Web app*. *Execute as* **Me**, *Who has access* **Anyone**. Salin URL `/exec`
@@ -25,7 +26,8 @@ Selagi `API_URL` dalam `assets/js/config.js` kosong, laman berjalan dalam **mod 
 
 **Jangan keluarkan sijil sebenar sebelum domain hidup**, kerana alamat itu dicetak dalam kod QR.
 
-Kemas kini kod kemudian: tampal `Kod.gs` baharu, *Deploy › Manage deployments › ✏️ › New version*. URL tidak berubah.
+**Kemas kini kod kemudian:** menu Sheet *Sijil Pengakap › Kemas kini kod* (kod diambil daripada `main` repo ini, URL `/exec` kekal). Sekali sahaja, hidupkan
+*Google Apps Script API* di <https://script.google.com/home/usersettings>. Kod tidak pernah dikemas kini sendiri; Sir yang menekan.
 
 ## Ujian
 

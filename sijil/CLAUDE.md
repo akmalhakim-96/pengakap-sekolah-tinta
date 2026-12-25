@@ -16,7 +16,8 @@ Semua dalam Sheet, Drive peribadi atau Script Properties. Data contoh mesti reka
 - Tampalan mesti menerima susunan Sheet Sir "NO SIJIL PENGAKAP" terus: NO | NAMA | TARIKH LULUS | NO SIJIL | LENCANA | KELUAR SIJIL. Tarikh ikut setiap murid.
 - Lencana Kepandaian perlu nama kepandaian (cth. KOLEKSI HOBI): medan `butir`, lajur KEPANDAIAN.
 - Tiada No. IC. Sheet data & folder Drive sudah dicipta (peribadi); DNS diurus di Hostinger (CNAME `pengakap`).
-- Apps Script tidak boleh dicipta oleh Claude: beri Sir satu fail untuk ditampal, kemudian isi `API_URL` selepas Sir hantar URL /exec.
+- Apps Script tidak boleh dicipta oleh Claude: Sir tampal sekali sahaja, kemudian isi `API_URL` selepas Sir hantar URL /exec.
+- Menu Sheet "Kemas kini kod" (persetujuan Sir, 25 Dis 2026): ambil Kod.gs dari `main` hanya bila Sir tekan. Selepas ubah Kod.gs, push ke `main` dan minta Sir tekan butang itu; jangan minta tampal semula.
 
 ## Struktur
 - `index.html` ibu bapa · `urus.html` Sir · `lulus.html` pelulus · `sah.html` QR.

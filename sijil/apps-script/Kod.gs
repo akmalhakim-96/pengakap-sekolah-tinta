@@ -4,9 +4,9 @@
  *
  * Repo AWAM: password, ID Sheet, emel, nama sebenar dan template JANGAN ditulis di sini.
  * Script Properties: ADMIN_ID, MASTER_ID, KOD_ADMIN, GOD_MASTER, EMEL_ADMIN, FOLDER, LULUS_<peranan>, NAMA_<peranan>,
- *   EMEL_<peranan>, NOTIS_<peranan>, CAP_<id>.
+ *   EMEL_<peranan>, NOTIS_<peranan>, CAP_<id>, KOD_SHA.
  *
- * Kandungan: 1 Pembantu · 2 Bacaan · 3 Padanan nama · 4 Web · 5 Awam · 6 Template · 7 Jana & urus · 8 Pelulus · 9 Drive · 10 Emel · 11 Pasang
+ * Kandungan: 1 Pembantu · 2 Bacaan · 3 Padanan nama · 4 Web · 5 Awam · 6 Template · 7 Jana & urus · 8 Pelulus · 9 Drive · 10 Emel · 11 Pasang · 12 Kemas kini kod
  */
 
 // ===== 1. PEMBANTU =====
@@ -573,7 +573,8 @@ function semakEmel() {
 // ===== 11. PASANG & MENU =====
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Sijil Pengakap').addItem('Pasang', 'pasang').addSeparator()
-    .addItem('Tetapkan kod admin', 'tetapKodAdmin').addItem('Tetapkan God Master', 'tetapGodMaster').addItem('Tetapkan master list', 'tetapMaster').addToUi();
+    .addItem('Tetapkan kod admin', 'tetapKodAdmin').addItem('Tetapkan God Master', 'tetapGodMaster').addItem('Tetapkan master list', 'tetapMaster')
+    .addSeparator().addItem('Kemas kini kod', 'menuKemasKini').addToUi();
 }
 /**
  * Jalankan sekali. Selamat diulang: data dan kod sedia ada tidak disentuh.
@@ -624,4 +625,59 @@ function tetapMaster() {
   if (!m) { SpreadsheetApp.getUi().alert('Pautan tidak sah.'); return; }
   setProp_('MASTER_ID', m[1]);
   try { SpreadsheetApp.getUi().alert(murid_(true).length + ' murid dibaca.'); } catch (e) { setProp_('MASTER_ID', lama); SpreadsheetApp.getUi().alert('Tidak dapat dibaca: ' + e.message); }
+}
+
+// ===== 12. KEMAS KINI KOD (hanya bila Sir tekan menu) =====
+// Ambil Kod.gs & appsscript.json daripada GitHub, tulis ke projek ini (Apps Script API), cipta versi dan kemas kini Web App yang sama (URL /exec kekal).
+// Sekali sahaja: hidupkan Google Apps Script API di script.google.com/home/usersettings.
+const REPO_KOD = 'akmalhakim-96/pengakap-sekolah-tinta', CABANG_KOD = 'main', LALUAN_KOD = 'sijil/apps-script/';
+function ambilTeks_(url) {
+  const r = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+  if (r.getResponseCode() !== 200) throw ralat_('GitHub tidak dapat dicapai (' + r.getResponseCode() + '). Cuba lagi sebentar.');
+  return r.getContentText();
+}
+function scriptApi_(kaedah, laluan, badan) {
+  const opt = { method: kaedah, muteHttpExceptions: true, contentType: 'application/json', headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() } };
+  if (badan) opt.payload = JSON.stringify(badan);
+  const r = UrlFetchApp.fetch('https://script.googleapis.com/v1/projects/' + ScriptApp.getScriptId() + laluan, opt), kod = r.getResponseCode(), teks = r.getContentText();
+  if (kod < 300) return teks ? JSON.parse(teks) : {};
+  if (/has not enabled|has not been used|is disabled|SERVICE_DISABLED/i.test(teks)) throw ralat_('Hidupkan "Google Apps Script API" dahulu di script.google.com/home/usersettings, tunggu seminit, kemudian cuba lagi.');
+  if (kod === 401 || kod === 403) throw ralat_('Kebenaran belum lengkap. Ganti appsscript.json dengan fail yang diberi, simpan, kemudian cuba lagi dan tekan Allow.');
+  throw new Error('Apps Script API ' + kod + ': ' + teks.slice(0, 200));
+}
+/** Pulangkan mesej untuk Sir. Jika gagal sebelum versi baharu siap, kod asal dipulihkan. */
+function kemasKiniKod_() {
+  const kurang = ['ADMIN_ID', 'MASTER_ID', 'FOLDER', 'KOD_ADMIN', 'GOD_MASTER'].filter(k => !prop_(k));   // SEDIA hilang apabila kod ditulis ganti
+  if (kurang.length) throw ralat_('Jalankan Pasang dahulu. Belum ditetapkan: ' + kurang.join(', ') + '.');
+  // SHA cabang dibaca melalui git (api.github.com mengehadkan pelayan Google); fail diambil ikut SHA itu
+  const m = new RegExp('([0-9a-f]{40}) refs/heads/' + CABANG_KOD + '\\b').exec(ambilTeks_('https://github.com/' + REPO_KOD + '.git/info/refs?service=git-upload-pack'));
+  if (!m) throw ralat_('Versi terkini tidak dijumpai di GitHub.');
+  const sha = m[1], asas = 'https://raw.githubusercontent.com/' + REPO_KOD + '/' + sha + '/' + LALUAN_KOD, kod = ambilTeks_(asas + 'Kod.gs'), manifest = JSON.parse(ambilTeks_(asas + 'appsscript.json'));
+  if (kod.length < 20000 || ['doGet', 'doPost', 'pasang', 'kemasKiniKod_', 'menuKemasKini'].some(f => kod.indexOf('function ' + f + '(') < 0)) throw ralat_('Kod dari GitHub tidak lengkap. Tiada perubahan dibuat.');
+  try { new Function(kod); } catch (e) { if (e instanceof SyntaxError) throw ralat_('Kod dari GitHub ada ralat. Tiada perubahan dibuat.'); }
+
+  const asal = (scriptApi_('get', '/content').files || []).map(f => ({ name: f.name, type: f.type, source: f.source })), fail = asal.map(f => Object.assign({}, f));
+  const utama = fail.filter(f => f.type === 'SERVER_JS' && /function doGet\s*\(/.test(f.source))[0], man = fail.filter(f => f.type === 'JSON' && f.name === 'appsscript')[0];
+  if (!utama || !man) throw ralat_('Fail kod utama tiada dalam projek ini. Tiada perubahan dibuat.');
+  if (utama.source === kod) { setProp_('KOD_SHA', sha); return 'Kod sudah terkini (' + sha.slice(0, 7) + ').'; }
+  const lama = JSON.parse(man.source || '{}');
+  if (lama.webapp) manifest.webapp = lama.webapp;
+  manifest.timeZone = lama.timeZone || manifest.timeZone;
+  manifest.oauthScopes = Array.from(new Set((lama.oauthScopes || []).concat(manifest.oauthScopes || [])));
+  utama.source = kod; man.source = JSON.stringify(manifest, null, 2);
+
+  scriptApi_('put', '/content', { files: fail });
+  let v;
+  try { v = scriptApi_('post', '/versions', { description: 'GitHub ' + sha.slice(0, 7) }); } catch (e) { scriptApi_('put', '/content', { files: asal }); throw e; }
+  const web = (scriptApi_('get', '/deployments').deployments || []).filter(d => d.deploymentConfig && d.deploymentConfig.versionNumber && (d.entryPoints || []).some(e => e.entryPointType === 'WEB_APP'));
+  web.forEach(d => scriptApi_('put', '/deployments/' + d.deploymentId, { deploymentConfig: { scriptId: ScriptApp.getScriptId(), versionNumber: v.versionNumber, manifestFileName: 'appsscript', description: 'GitHub ' + sha.slice(0, 7) } }));
+  setProp_('KOD_SHA', sha);
+  log_('ADMIN', 'Kemas kini kod', sha.slice(0, 7) + ' · versi ' + v.versionNumber);
+  return 'Kod dikemas kini (' + sha.slice(0, 7) + ', versi ' + v.versionNumber + '). ' + (web.length ? 'Web terus menggunakan kod baharu; URL tidak berubah.' : 'Web App belum ada: buat Deploy › New deployment › Web app.');
+}
+function menuKemasKini() {
+  let t;
+  try { t = kunci_(kemasKiniKod_); } catch (e) { console.error(e && e.stack ? e.stack : e); t = 'Kemas kini tidak selesai. ' + e.message; }
+  console.log(t);
+  try { SpreadsheetApp.getUi().alert(t); } catch (e) { /* dijalankan dari editor */ }
 }

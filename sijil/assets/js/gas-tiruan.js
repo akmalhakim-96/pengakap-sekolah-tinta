@@ -79,9 +79,8 @@
     }
     function baru(x) { var id = 'F' + rawak(); S.fail[id] = x; return fail(id); }
     var teksOut = function (t) { var o = { teks: t, setMimeType: function () { return o; } }; return o; };
-    return {
-      keadaan: S,
-      servis: {
+    var g = { keadaan: S, ambil: function () { throw new Error('tiada rangkaian'); } };   // ujian menggantikan ambil(url, opsyen)
+    g.servis = {
         SpreadsheetApp: { openById: buku, getActiveSpreadsheet: function () { return S.tanpaSheet ? null : buku('utama'); }, getUi: function () { throw new Error('tiada UI'); }, flush: function () {} },
         DriveApp: { getFolderById: fail, getFileById: fail, createFolder: function (n) { return baru({ nama: n, induk: '', folder: true }); } },
         PropertiesService: { getScriptProperties: function () { return { getProperty: function (k) { return Object.prototype.hasOwnProperty.call(S.props, k) ? S.props[k] : null; }, setProperty: function (k, v) { S.props[k] = v; } }; } },
@@ -95,11 +94,12 @@
           formatDate: function (d) { return new Date(d.getTime() + 288e5).toISOString().slice(0, 19).replace('T', ' '); }
         },
         MailApp: { sendEmail: function (e) { S.emel.push(e); } }, ContentService: { MimeType: { JSON: 1 }, createTextOutput: teksOut },
-        ScriptApp: { getProjectTriggers: function () { return (S.trigger || []).map(function (f) { return { getHandlerFunction: function () { return f; } }; }); }, deleteTrigger: function (t) { S.trigger = S.trigger.filter(function (f) { return f !== t.getHandlerFunction(); }); },
+        UrlFetchApp: { fetch: function (u, o) { return g.ambil(u, o || {}); } },
+        ScriptApp: { getOAuthToken: function () { return 'token'; }, getScriptId: function () { return 'SKRIP'; }, getProjectTriggers: function () { return (S.trigger || []).map(function (f) { return { getHandlerFunction: function () { return f; } }; }); }, deleteTrigger: function (t) { S.trigger = S.trigger.filter(function (f) { return f !== t.getHandlerFunction(); }); },
           newTrigger: function (f) { var o = { timeBased: function () { return o; }, everyMinutes: function () { return o; }, create: function () { S.trigger = (S.trigger || []).concat(f); } }; return o; } },
-        Session: { getEffectiveUser: function () { return { getEmail: function () { return 'pemilik@contoh.test'; } }; } }, console: { log: function (t) { S.log = t; }, warn: function () {}, error: function (e) { root.console.error(e); } }
-      }
+        Session: { getEffectiveUser: function () { return { getEmail: function () { return 'pemilik@contoh.test'; } }; } }, console: { log: function (t) { S.log = t; }, warn: function () {}, error: function (e) { if (!S.senyap) root.console.error(e); } }
     };
+    return g;
   }
   /** Muat kod Apps Script atas servis tiruan → { get(params), post(badan), f: {fungsi lain} } */
   function muat(kod, g, fungsi) {
