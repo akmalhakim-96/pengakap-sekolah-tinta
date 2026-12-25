@@ -41,10 +41,8 @@ test('pautan berbahaya ditolak', () => {
   assert.equal(L.urlSelamat('https://youtu.be/abc'), 'https://youtu.be/abc');
 });
 test('data Sheet ganti benih; bahagian yang tiada kekal', () => {
-  const g = gabung(benih, { ok: true, hebahan: [], takwim: null });
+  const g = gabung(benih, { hebahan: [], takwim: null });
   assert.equal(g.hebahan.length, 0); assert.equal(g.takwim.length, 36);
-  assert.equal(gabung(benih, { ok: false, hebahan: [] }).hebahan.length, benih.hebahan.length);
-  assert.equal(gabung(benih, { ok: true, program: [{ tarikh: '2027-06-05', aktiviti: 'Kem' }] }).takwim.length, 37);
   assert.equal(gabung(benih, null).aktiviti.length, 23);
 });
 test('data benih lengkap: gambar lencana wujud, id unik', () => {

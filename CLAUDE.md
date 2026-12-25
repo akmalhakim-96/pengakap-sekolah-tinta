@@ -7,9 +7,10 @@ Jangan commit: gambar murid, nama penuh murid, pautan/ID Sheet takwim koko (Shee
 Gambar aktiviti dalam Drive sahaja.
 
 ## Keputusan
-- Kandungan dikemas kini guru melalui Google Sheet + Drive (pilihan A Sir Akmal). `data/kandungan.json` = kandungan asal dan sandaran.
-- TAKWIM: rujukan tetap ialah Sheet "TAKWIM PERJUMPAAN KOKO" (arahan Sir Akmal). Hanya unit PENGAKAP dibaca; semua tab bulan;
-  ID dalam Script Properties TAKWIM_ID melalui menu "Sambung takwim koko". Program khas Pengakap dalam tab PROGRAM.
+- Kandungan dikemas kini guru melalui Google Sheet + Drive (pilihan A Sir Akmal). Laman membaca Sheet terus (CSV gviz, SHEET_ID dalam config.js);
+  TIADA Apps Script. Sheet itu dikongsi lihat sahaja kepada umum. `data/kandungan.json` = kandungan asal dan sandaran.
+- TAKWIM: rujukan tetap ialah Sheet "TAKWIM PERJUMPAAN KOKO" (arahan Sir Akmal). Hanya unit PENGAKAP; semua tab bulan.
+  Salin ke tab TAKWIM Sheet laman apabila takwim koko berubah (tidak automatik). Jangan padam baris program khas yang ditambah guru.
 - Lencana tanpa SYARAT dan PDF dipapar "Akan datang". Jawatan murid dalam carta dipapar hanya jika NAMA diisi.
 - Reka bentuk: warna seragam (Emerald Sea, Aspen Green), biru tua, emas; jalur corak skaf; papan tanda laluan; peta laluan lencana.
 - Tarikh dalam Sheet disimpan sebagai teks hari/bulan/tahun.

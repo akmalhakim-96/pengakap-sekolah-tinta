@@ -10,8 +10,9 @@
 ## Keputusan
 - Laman statik tanpa langkah binaan. Lima halaman: utama, lencana, aktiviti, takwim, info.
 - `data/kandungan.json` = kandungan asal, dipapar sebelum Sheet disambung atau jika Sheet gagal. Data Sheet menggantikannya.
-- **Takwim:** sumber tetap ialah Sheet "TAKWIM PERJUMPAAN KOKO" (keputusan Sir Akmal). Hanya baris unit PENGAKAP dibaca. Pautannya
-  tidak ditulis dalam repo (Sheet itu boleh diedit oleh sesiapa yang ada pautan); disimpan dalam Script Properties.
+- **Takwim:** sumber tetap ialah Sheet "TAKWIM PERJUMPAAN KOKO" (keputusan Sir Akmal), disalin ke tab TAKWIM Sheet laman. Pautannya
+  tidak ditulis dalam repo kerana Sheet itu boleh diedit oleh sesiapa yang ada pautan.
+- **Pindaan 25 Dis 2026:** Apps Script digugurkan. Laman membaca Sheet terus supaya tiada pemasangan oleh Sir.
 - Gambar murid dalam Drive sahaja, bukan dalam repo. Nama penuh murid tidak dipaparkan.
 - Lencana tanpa nota ditanda "Akan datang". Hebahan yang tamat tempoh hilang sendiri.
 - Rupa: Emerald Sea dan Aspen Green (warna seragam), biru tua dan emas; jalur corak skaf; papan tanda laluan; peta laluan lencana.

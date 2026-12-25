@@ -1,2 +1,3 @@
-// Alamat Web App Apps Script (berakhir /exec). Kosong = papar kandungan dalam data/kandungan.json.
-export const API_URL = '';
+// Google Sheet "Laman Pengakap Sekolah Tinta (isi kandungan web)". Dikongsi: sesiapa yang ada pautan boleh LIHAT sahaja.
+// Kosong = papar kandungan dalam data/kandungan.json.
+export const SHEET_ID = '1LL4djW7qhk547yjc5_0cigaK9dCH6Qd_WZkMW-94D7E';
