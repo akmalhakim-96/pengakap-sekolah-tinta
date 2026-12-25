@@ -1,0 +1,156 @@
+'use strict';
+const { test } = require('node:test'), A = require('node:assert/strict'), fs = require('fs'), path = require('path'), crypto = require('crypto');
+require('../assets/js/gas-tiruan.js');
+const KOD = fs.readFileSync(path.join(__dirname, '../apps-script/Kod.gs'), 'utf8');
+const JPG = '/9j/AAAA', PDF = 'JVBERi0x', TTD = 'M10 10L20 20L30 30L40 40', GOD = 'god-contoh-1', ADMIN = 'admin-contoh-1';
+const teksK = { x: 0.1, y: 0.4, w: 0.8, h: 0.1, saiz: 0.04, warna: '#111111', jajar: 'tengah', fon: 'serif', tebal: true }, kotak = { x: 0.1, y: 0.8, w: 0.2, h: 0.1 };
+const SUSUN = { nama: teksK, no: teksK, tarikh: teksK, ttdC: kotak, ttdP: kotak, qr: kotak, bahasa: 'bm', besar: true };
+const MURID = [['BIL', 'NAMA MURID', 'KELAS 2026', 'KELAS 2027'], ['1', 'Ali Bin Rekaan', '1 LAMA', '2 CONTOH'], ['2', 'MUHAMMAD ABU BIN CONTOH', '1 LAMA', '2 CONTOH'],
+  ['3', 'SITI BINTI REKAAN', '3 LAMA', '4 CONTOH'], ['4', 'SITI BINTI REKAAN', '5 LAMA', '6 CONTOH'], ['5', "NUR A'IN BINTI UJIAN", '1 LAMA', '2 CONTOH']];
+
+function sistem() {
+  const g = GasTiruan.cipta({ props: { ADMIN_ID: 'utama', MASTER_ID: 'master', KOD_ADMIN: ADMIN, GOD_MASTER: GOD, EMEL_ADMIN: 'sir@contoh.test' }, helai: { utama: {}, master: { 'SEMUA MURID': JSON.parse(JSON.stringify(MURID)) } } });
+  const w = GasTiruan.muat(KOD, g, ['semakEmel']), S = g.keadaan;
+  const o = {
+    S, w, admin: b => w.post(Object.assign({ kod: ADMIN }, b)), sesi: {},
+    template: (l, imej) => o.admin({ action: 'templateSimpan', lencana: l || 'L01', imej: imej === undefined ? JPG : imej, lebar: 2000, tinggi: 1414, susun: SUSUN }),
+    jana: (l, lencana) => o.admin({ action: 'jana', lencana: lencana || 'L01', tarikh: '2026-12-24', senarai: l }),
+    pelulus: (p, nama) => {
+      const k = o.admin({ action: 'pelulusKod', peranan: p, godMaster: GOD }).kod;
+      o.sesi[p] = w.post({ action: 'lulusAktif', peranan: p, kodSekali: k, kata: 'password-' + p }).sesi;
+      A.ok(w.post({ action: 'lulusTtd', sesi: o.sesi[p], ttd: TTD, nama: nama || 'PELULUS ' + p }).ok);
+    },
+    data: p => w.post({ action: 'lulusData', sesi: o.sesi[p] }),
+    putus: (p, tindakan, t, sebab) => w.post({ action: 'lulusPutus', sesi: o.sesi[p], tindakan, t, sebab }),
+    senarai: () => o.admin({ action: 'urusData' }).sijil,
+    siapkan: () => { ['COORDINATOR', 'PRINCIPAL'].forEach(p => A.ok(o.putus(p, 'LULUS', o.data(p).menunggu.map(s => s.t)).ok)); }
+  };
+  return o;
+}
+const ALI = { nama: 'ALI BIN REKAAN', kelas: '2 CONTOH', no: 'PKK/001' };
+function sedia() { const o = sistem(); A.ok(o.template().ok); o.pelulus('COORDINATOR'); o.pelulus('PRINCIPAL'); return o; }
+
+test('SHA-256 & HMAC tiruan sama dengan yang sebenar', () => {
+  const u = GasTiruan.cipta().servis.Utilities, s = 'ujian é ' + 'x'.repeat(70), b = Array.from(Buffer.from(s)), k = Array.from(Buffer.from('kunci'));
+  A.deepEqual(u.computeDigest(1, s).map(x => x & 255), [...crypto.createHash('sha256').update(s).digest()]);
+  A.deepEqual(u.computeHmacSha256Signature(b, k).map(x => x & 255), [...crypto.createHmac('sha256', 'kunci').update(s).digest()]);
+});
+test('tanpa kod admin atau sesi, semua laluan dalaman ditolak', () => {
+  const o = sistem();
+  ['urusData', 'padan', 'jana', 'betulkan', 'batal', 'templateSimpan', 'templateImej', 'pelulusKod', 'pelulusEmel', 'sijilFail'].forEach(a => A.match(o.w.post({ action: a, kod: 'salah' }).ralat, /Kod admin tidak sah/, a));
+  ['lulusData', 'lulusTtd', 'lulusPutus'].forEach(a => A.equal(o.w.post({ action: a, sesi: 'x' }).ralat, 'SESI_TAMAT', a));
+  A.match(o.w.post({ action: 'constructor' }).ralat, /tidak dikenali/);
+  o.S.props.KOD_ADMIN = ''; A.match(o.w.post({ action: 'urusData', kod: '' }).ralat, /tidak sah/);
+});
+test('16 lencana permulaan; kelas tahun terkini dibaca', () => {
+  const d = sistem().admin({ action: 'urusData' });
+  A.equal(d.lencana.length, 16); A.deepEqual(d.murid[0], ['ALI BIN REKAAN', '2 CONTOH']);
+});
+test('padan: tepat, sinonim, senama perlu pilih, ejaan hampir perlu pilih, tiada', () => {
+  const h = sistem().admin({ action: 'padan', nama: ['ali rekaan', 'Mohd Abu Contoh', 'Siti Binti Rekaan', 'Aly Bin Rekaan', 'Zulkarnain Xyz', '', 'Aly Biin Rekaa', "Nur A'in Ujian"] }).hasil;
+  A.deepEqual(h.map(x => x.jenis), ['tepat', 'tepat', 'pilih', 'pilih', 'tiada', 'tiada', 'pilih', 'tepat']);
+  A.equal(h[1].murid.nama, 'MUHAMMAD ABU BIN CONTOH'); A.equal(h[2].calon.length, 2); A.equal(h[3].calon[0].nama, 'ALI BIN REKAAN');
+});
+test('jana: tanpa template ditolak; satu baris salah = tiada disimpan', () => {
+  const o = sistem();
+  A.match(o.jana([ALI]).ralat, /belum ada template/);
+  o.template();
+  const r = o.jana([ALI, { nama: 'ORANG LUAR', kelas: '', no: 'PKK/002' }, { nama: 'MUHAMMAD ABU BIN CONTOH', kelas: '2 CONTOH', no: 'pkk/001' }, { nama: "NUR A'IN BINTI UJIAN", kelas: '2 CONTOH', no: '=1+1' }]);
+  A.deepEqual(r.salah.map(x => [x.i, x.jenis]), [[1, 'nama'], [2, 'no'], [3, 'no']]); A.equal(o.senarai().length, 0);
+  A.match(o.admin({ action: 'jana', lencana: 'L01', tarikh: '2026-02-31', senarai: [ALI] }).ralat, /tarikh/);
+});
+test('pendua: no. sama ditolak; lencana sama perlu disahkan; lencana lain boleh; sifar di depan kekal', () => {
+  const o = sistem(); o.template(); o.template('L02');
+  A.ok(o.jana([Object.assign({}, ALI, { no: '00123' })]).ok); A.equal(o.senarai()[0].no, '00123');
+  A.equal(o.jana([Object.assign({}, ALI, { no: '9' })]).salah[0].jenis, 'ulang');
+  A.ok(o.jana([Object.assign({}, ALI, { no: '9', ulang: true })]).ok);
+  A.ok(o.jana([Object.assign({}, ALI, { no: '00123' })], 'L02').ok);
+  A.ok(o.jana([{ nama: 'SITI BINTI REKAAN', kelas: '4 CONTOH', no: '20' }, { nama: 'SITI BINTI REKAAN', kelas: '6 CONTOH', no: '21' }]).ok, 'dua murid senama bukan pendua');
+});
+test('aliran penuh: hanya keluar kepada awam selepas kedua-dua lulus; PDF sekali sahaja', () => {
+  const o = sedia(); o.jana([ALI]);
+  const t = o.senarai()[0].t, awam = () => o.w.get({ action: 'cari', q: 'ali rek' }).murid;
+  A.equal(awam().length, 0); A.equal(o.w.get({ action: 'sijil', s: t }).sebab, 'belum'); A.match(o.w.get({ action: 'pdf', s: t }).ralat, /belum siap/);
+  A.equal(o.data('PRINCIPAL').menunggu.length, 0); A.match(o.putus('PRINCIPAL', 'LULUS', [t]).ralat, /Tiada sijil/, 'Principal tidak boleh mendahului');
+  A.match(o.admin({ action: 'sijilFail', t, pdf: PDF }).ok ? 'ok' : '', /ok/); A.equal(o.senarai()[0].drive, false, 'PDF tidak disimpan sebelum siap');
+  A.ok(o.putus('COORDINATOR', 'LULUS', [t]).ok); A.equal(awam().length, 0);
+  A.ok(o.putus('PRINCIPAL', 'LULUS', [t]).ok);
+  A.equal(awam()[0].sijil[0].sedia, false); A.match(o.w.get({ action: 'pdf', s: t }).ralat, /sedang disediakan/);
+  A.equal(o.data('PRINCIPAL').simpan.length, 1, 'boleh disambung kemudian');
+  o.w.post({ action: 'sijilFail', sesi: o.sesi.PRINCIPAL, t, pdf: PDF }); o.admin({ action: 'sijilFail', t, pdf: PDF });
+  A.equal(Object.values(o.S.fail).filter(f => /\.pdf$/.test(f.nama)).length, 1);
+  A.equal(o.w.get({ action: 'pdf', s: t }).pdf, PDF);
+  const v = o.w.get({ action: 'sijil', s: t }); A.equal(v.sah, true); A.deepEqual(v.oleh, ['PELULUS COORDINATOR', 'PELULUS PRINCIPAL']);
+  A.ok(!JSON.stringify([v, awam()]).includes(TTD), 'tandatangan tidak dihantar kepada awam');
+});
+test('tolak → betulkan → bermula semula daripada Coordinator', () => {
+  const o = sedia(); o.jana([ALI]); const t = o.senarai()[0].t;
+  o.putus('COORDINATOR', 'LULUS', [t]);
+  A.match(o.putus('PRINCIPAL', 'TOLAK', [t], '').ralat, /sebab/); A.ok(o.putus('PRINCIPAL', 'TOLAK', [t], '=ejaan salah').ok);
+  let s = o.senarai()[0]; A.equal(s.status, 'DITOLAK'); A.equal(s.sebab, 'Principal: ejaan salah'); A.equal(s.cap.COORDINATOR, '');
+  A.equal(o.admin({ action: 'betulkan', t, nama: 'ALI BIN REKAAN', kelas: '2 CONTOH', no: '', tarikh: '2026-12-25' }).salah[0].jenis, 'no');
+  A.ok(o.admin({ action: 'betulkan', t, nama: 'ALI BIN REKAAN', kelas: '2 CONTOH', no: 'PKK/001', tarikh: '2026-12-25' }).ok, 'no. sendiri bukan pendua');
+  s = o.senarai()[0]; A.equal(s.status, 'MENUNGGU COORDINATOR'); A.equal(s.tarikh, '2026-12-25');
+  A.match(o.admin({ action: 'betulkan', t, nama: ALI.nama, kelas: ALI.kelas, no: 'X', tarikh: '2026-12-25' }).ralat, /ditolak/);
+});
+test('batal: SIAP perlu God Master; PDF dibuang; QR tunjuk batal; no. boleh diguna semula', () => {
+  const o = sedia(); o.jana([ALI]); o.siapkan(); const t = o.senarai()[0].t; o.admin({ action: 'sijilFail', t, pdf: PDF });
+  A.match(o.admin({ action: 'batal', t }).ralat, /God Master/); A.ok(o.admin({ action: 'batal', t, godMaster: GOD }).ok);
+  A.equal(o.w.get({ action: 'sijil', s: t }).sebab, 'batal'); A.ok(o.w.get({ action: 'pdf', s: t }).ralat); A.equal(o.w.get({ action: 'cari', q: 'ali' }).murid.length, 0);
+  A.ok(Object.values(o.S.fail).find(f => /\.pdf$/.test(f.nama)).buang); A.ok(o.jana([ALI]).ok);
+});
+test('pelulus bertukar: sijil lama kekal dengan nama & tandatangan asal; sesi lama tamat', () => {
+  const o = sedia(); o.jana([ALI]); o.siapkan(); const t = o.senarai()[0].t, lama = o.sesi.PRINCIPAL;
+  o.pelulus('PRINCIPAL', 'PRINCIPAL BAHARU');
+  A.equal(o.w.post({ action: 'lulusData', sesi: lama }).ralat, 'SESI_TAMAT'); A.equal(o.w.get({ action: 'sijil', s: t }).oleh[1], 'PELULUS PRINCIPAL');
+});
+test('pelulus: kod sekali guna sahaja; password; tidak boleh lulus tanpa tandatangan; had cubaan', () => {
+  const o = sistem(); A.match(o.admin({ action: 'pelulusKod', peranan: 'PRINCIPAL', godMaster: 'x' }).ralat, /God Master/);
+  const k = o.admin({ action: 'pelulusKod', peranan: 'PRINCIPAL', godMaster: GOD }).kod, aktif = kata => o.w.post({ action: 'lulusAktif', peranan: 'PRINCIPAL', kodSekali: k, kata });
+  A.match(aktif('pendek').ralat, /8 aksara/); const r = aktif('password-baik'); A.ok(r.sesi); A.match(aktif('password-lain').ralat, /sudah digunakan/);
+  A.match(o.w.post({ action: 'lulusPutus', sesi: r.sesi, tindakan: 'LULUS', t: [] }).ralat, /tandatangan/);
+  A.ok(o.w.post({ action: 'lulusMasuk', peranan: 'PRINCIPAL', kata: 'password-baik' }).sesi);
+  for (let i = 0; i < 15; i++) o.w.post({ action: 'lulusMasuk', peranan: 'PRINCIPAL', kata: 'salah' });
+  A.match(o.w.post({ action: 'lulusMasuk', peranan: 'PRINCIPAL', kata: 'password-baik' }).ralat, /Terlalu banyak/);
+  A.ok(!JSON.stringify(o.S.props).includes('password-baik'), 'password tidak disimpan');
+});
+test('emel: sekali sahaja setiap perubahan, tanpa nama murid', () => {
+  const o = sedia(); o.S.props.EMEL_COORDINATOR = 'c@contoh.test'; o.jana([ALI, { nama: 'MUHAMMAD ABU BIN CONTOH', kelas: '2 CONTOH', no: '2' }]);
+  o.w.panggil('semakEmel'); o.w.panggil('semakEmel');
+  A.equal(o.S.emel.length, 1); A.match(o.S.emel[0].subject, /^2 sijil/); A.ok(!/ALI|ABU/.test(o.S.emel[0].body + o.S.emel[0].htmlBody));
+  o.putus('COORDINATOR', 'TOLAK', o.data('COORDINATOR').menunggu.map(s => s.t), 'salah'); o.w.panggil('semakEmel');
+  A.equal(o.S.emel[1].to, 'sir@contoh.test'); A.match(o.S.emel[1].body, /\/urus/);
+});
+test('template: susunan baharu tidak mengubah sijil lama; susunan rosak ditolak; imej hanya untuk dalaman', () => {
+  const o = sedia(); o.jana([ALI]); const lama = o.senarai()[0].template;
+  A.ok(o.template('L01', '').ok, 'ubah susunan tanpa muat naik semula'); A.notEqual(o.admin({ action: 'urusData' }).lencana[0].template, lama); A.equal(o.senarai()[0].template, lama);
+  A.equal(o.w.post({ action: 'templateImej', sesi: o.sesi.PRINCIPAL, id: lama }).imej, JPG);
+  A.match(o.admin({ action: 'templateSimpan', lencana: 'L01', susun: { nama: teksK } }).ralat, /belum lengkap/);
+  A.match(o.admin({ action: 'templateSimpan', lencana: 'L01', susun: Object.assign({}, SUSUN, { qr: { x: 5, y: 0, w: 0.1, h: 0.1 } }) }).ralat, /tidak sah/);
+  A.match(o.template('L03', '').ralat, /Muat naik template/); A.match(o.template('L03', 'PHN2Zz4=').ralat, /tidak sah/);
+});
+test('carian awam: senama tidak bercampur; kelas terkini; 3 huruf', () => {
+  const o = sedia(); o.template('L02');
+  o.jana([{ nama: 'SITI BINTI REKAAN', kelas: '4 CONTOH', no: '1' }, { nama: 'SITI BINTI REKAAN', kelas: '6 CONTOH', no: '2' }, Object.assign({}, ALI, { no: '3' })]); o.jana([Object.assign({}, ALI, { no: '4' })], 'L02'); o.siapkan();
+  o.S.helai.master['SEMUA MURID'][1][3] = '3 CONTOH'; o.S.cache = {};
+  A.deepEqual(o.w.get({ action: 'cari', q: 'siti rekaan' }).murid.map(m => [m.kelas, m.sijil.length]), [['4 CONTOH', 1], ['6 CONTOH', 1]]);
+  const a = o.w.get({ action: 'cari', q: 'Ali' }).murid[0]; A.equal(a.kelas, '3 CONTOH'); A.equal(a.sijil.length, 2);
+  A.match(o.w.get({ action: 'cari', q: 'a' }).ralat, /3 huruf/);
+});
+test('pasang(): skrip berasingan dengan SEDIA; kod dihantar sekali ke emel pemilik; selamat diulang', () => {
+  const g = GasTiruan.cipta({ tanpaSheet: true, helai: { lembaran: {}, induk: { 'SEMUA MURID': JSON.parse(JSON.stringify(MURID)) } } }), S = g.keadaan;
+  const w = GasTiruan.muat(KOD + "\nconst SEDIA = { ADMIN_ID: 'lembaran', MASTER_ID: 'induk' };", g, ['pasang']);
+  w.panggil('pasang'); const k = S.props.KOD_ADMIN;
+  A.deepEqual(Object.keys(S.helai.lembaran), ['LENCANA', 'TEMPLATE', 'SIJIL', 'LOG']); A.equal(S.helai.lembaran.LENCANA.length, 17); A.match(S.log, /5 murid/);
+  A.equal(S.emel.length, 1); A.equal(S.emel[0].to, 'pemilik@contoh.test'); A.ok(S.emel[0].body.includes(k) && S.emel[0].body.includes(S.props.GOD_MASTER)); A.match(k, /^[A-Z2-9]{12}$/); A.notEqual(k, S.props.GOD_MASTER); A.ok(!S.log.includes(k));
+  w.panggil('pasang'); A.equal(S.props.KOD_ADMIN, k); A.equal(S.emel.length, 1); A.deepEqual(S.trigger, ['semakEmel']); A.equal(S.helai.lembaran.LENCANA.length, 17);
+  A.ok(w.post({ action: 'urusData', kod: k }).ok);
+});
+test('kepandaian perlu nama; kepandaian lain bukan pendua; tarikh setiap murid', () => {
+  const o = sistem(); o.template('L03'); const j = x => o.jana([Object.assign({}, ALI, x)], 'L03');
+  A.equal(j({ no: 'BHLK115/26-001' }).salah[0].jenis, 'butir'); A.ok(j({ no: 'BHLK115/26-001', butir: 'koleksi hobi', tarikh: '2026-02-19' }).ok);
+  A.equal(j({ no: 'BHLK115/26-002', butir: 'KOLEKSI HOBI' }).salah[0].jenis, 'ulang'); A.ok(j({ no: 'BHLK115/26-002', butir: 'MEMASAK' }).ok);
+  A.deepEqual(o.senarai().map(s => [s.butir, s.tarikh]), [['KOLEKSI HOBI', '2026-02-19'], ['MEMASAK', '2026-12-24']]);
+  A.match(j({ no: '3', butir: 'X', tarikh: '19 Feb' }).ralat, /tarikh/);
+  o.template(); A.ok(o.jana([Object.assign({}, ALI, { butir: 'DIABAIKAN' })]).ok); A.equal(o.senarai()[2].butir, '');
+});
