@@ -27,8 +27,11 @@ rekaan (inilah yang digunakan oleh ujian).
 
 **Jangan keluarkan sijil sebenar sebelum domain hidup**, kerana alamat itu dicetak dalam kod QR.
 
-**Kemas kini kod kemudian:** menu Sheet *Sijil Pengakap › Kemas kini kod* (kod diambil daripada `main` repo ini, URL `/exec` kekal). Sekali sahaja, hidupkan
-*Google Apps Script API* di <https://script.google.com/home/usersettings>. Kod tidak pernah dikemas kini sendiri; Sir yang menekan.
+**Kemas kini kod kemudian:** menu Sheet *Sijil Pengakap › Kemas kini kod* (kod diambil daripada `main` repo ini, URL `/exec` kekal). Kod tidak pernah
+dikemas kini sendiri; Sir yang menekan. Kod yang ditampal menjadi *kod asas*; kod baharu diuji, disimpan dalam Script Properties (`KOD_ISI…`) dan terus digunakan. Editor kekal menunjukkan kod asas.
+Apps Script API tidak digunakan (Google tidak membenarkannya dalam projek biasa). Semak versi yang hidup: buka URL `/exec` › `versi`.
+
+**Jika diminta menampal semula:** ganti seluruh isi `Code.gs`, simpan, kemudian *Deploy › Manage deployments* › ✏️ › *Version*: **New version** › *Deploy*.
 
 ## Ujian
 

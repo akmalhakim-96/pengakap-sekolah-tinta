@@ -26,7 +26,8 @@ Semua dalam Sheet, Drive peribadi atau Script Properties. Data contoh mesti reka
 - Keris Gangsa/Perak/Emas & Rambu: sekolah TIDAK keluarkan sijil. CARA = LUAR dalam tab LENCANA; Sir muat naik gambar/PDF di /urus › Muat naik sijil → terus SIAP dalam rekod murid tanpa kelulusan, no. sijil pilihan.
 - Gambar lencana gaya sulaman dilukis dengan `alat/` (Python), BUKAN ElevenLabs (keputusan Sir).
 
-- Bila web perlukan Kod.gs baharu: naikkan VERSI (Kod.gs) dan PERLU_VERSI (urus.js).
+- WAJIB naikkan VERSI setiap kali Kod.gs diubah, kalau tidak butang "Kemas kini kod" menjawab "sudah terkini". Jika web perlukan kod itu, naikkan juga PERLU_VERSI (urus.js). Sahkan yang hidup: buka /exec › `versi`.
+- Kaedah kemas kini sama seperti Hari Sukan (kod asas + KOD_ISI* dalam Script Properties). Apps Script API TIDAK boleh digunakan (projek Cloud lalai), jangan cuba lagi. Skop, trigger, menu atau pintu masuk baharu → ASAS_MIN = VERSI dan Sir kena tampal semula: elakkan. Pintu masuk baharu mesti ada dalam PINTU dan bermula dengan baris pintu_.
 
 ## Struktur
 - `index.html` ibu bapa · `urus.html` Sir · `lulus.html` pelulus · `sah.html` QR.
