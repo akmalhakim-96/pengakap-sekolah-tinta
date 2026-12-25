@@ -18,4 +18,4 @@ Gambar aktiviti dalam Drive sahaja.
 
 ## Folder `sijil/`
 Sistem sijil Pengakap (`/sijil`) ialah projek berasingan dengan CLAUDE.md, ujian dan reka bentuk sendiri. Jangan ubah dari laman utama.
-`CNAME` di akar repo dikongsi oleh kedua-duanya.
+Domain pengakap.sekolahtinta.my masih dipegang repo sijil-pengakap-tinta: tambah `CNAME` di sini hanya selepas ia dilepaskan di sana.
