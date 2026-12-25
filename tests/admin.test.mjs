@@ -34,3 +34,11 @@ test('kemas kini kod: versi baharu disimpan dan digunakan; kod rosak diabaikan',
   assert.equal(g.post({ action: 'masuk' }).ok, true); assert.match(g.post({ action: 'masuk', kod: 'x' }).ralat, /tidak sah/); assert.match(g.post({ action: 'kemasKini' }).mesej, /sudah terkini/);
   isi = ganti(v + 2) + '\nfunction ('; assert.match(g.post({ action: 'kemasKini' }).ralat, /gagal ujian/); assert.equal(versi(), v + 1);
 });
+test('kemas kini terus melalui GET: pasang versi baharu, sekali seminit, tanpa membuka tindakan lain', () => {
+  const kod = readFileSync(new URL('../admin-script/Kod.gs', import.meta.url), 'utf8'), v = Number(/^const VERSI = (\d+);/m.exec(kod)[1]), g = baru(), U = g.c.Utilities, bait = b => [...b].map(x => x > 127 ? x - 256 : x), dapat = a => { g.c._semula(); return JSON.parse(g.c.doGet(a ? { parameter: { action: a } } : undefined)); };
+  U.newBlob = d => ({ d, getBytes: () => d, getDataAsString: () => String(d) }); U.gzip = b => ({ getBytes: () => bait(gzipSync(b.d)) }); U.ungzip = b => ({ getDataAsString: () => gunzipSync(Buffer.from(b.d)).toString('utf8') });
+  g.c.UrlFetchApp = { fetch: u => ({ getResponseCode: () => 200, getContentText: () => u.startsWith('https://github.com/') ? `003d${'a'.repeat(40)} refs/heads/main\n` : kod.replace(/^const VERSI = \d+;/m, `const VERSI = ${v + 1};`) }) };
+  vm.runInContext('function _semula() { _kodLive = undefined; }', g.c);
+  assert.equal(dapat('senarai').senarai, undefined); assert.equal(dapat().versi, v);
+  assert.match(dapat('kemasKini').mesej, /dikemas kini/); assert.equal(dapat().versi, v + 1); assert.match(dapat('kemasKini').ralat, /seminit/);
+});

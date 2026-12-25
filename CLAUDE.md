@@ -24,5 +24,6 @@ Sistem sijil Pengakap (`/sijil`) ialah projek berasingan dengan CLAUDE.md, ujian
 Pilihan B Sir Akmal (25 Dis 2026). `admin.html` + `assets/js/admin.js` → Apps Script `admin-script/Kod.gs` (projek BERASINGAN, bukan dalam Sheet laman) → Sheet + Drive.
 ID Sheet koko dan kod admin dalam Script Properties sahaja. Takwim: baris SUMBER=KOKO diganti setiap hari jam 5 pagi; program lain tidak disentuh.
 Tab IBU BAPA = "Soalan ibu bapa" di laman utama. Kod dikemas kini melalui butang di /admin (kaedah kod asas + KOD_ISI*, sama seperti sijil; bukan Apps Script API).
+Claude mengemas kini kod terus (permintaan Sir, 25 Dis 2026): gabung ke main, kemudian buka ADMIN_URL + `?action=kemasKini` dan sahkan `versi`.
 WAJIB naikkan VERSI dalam Kod.gs setiap kali ia diubah.
 Dirancang: Telegram untuk arahan, gambar, draf dan kelulusan Sir (agent Aktiviti).

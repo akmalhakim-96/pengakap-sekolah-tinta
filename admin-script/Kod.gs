@@ -12,7 +12,7 @@ const TAB = {
   ORGANISASI: { lajur: ['BAHAGIAN', 'JAWATAN', 'NAMA'], wajib: ['JAWATAN'] },
   'IBU BAPA': { lajur: ['SOALAN', 'JAWAPAN'], wajib: ['SOALAN', 'JAWAPAN'] }
 };
-const VERSI = 2;   // WAJIB dinaikkan setiap kali fail ini diubah
+const VERSI = 3;   // WAJIB dinaikkan setiap kali fail ini diubah
 const ASAS_MIN = 2;   // kod asas paling lama yang boleh menjalankan fail ini
 const HAD_TEKS = 8000, HAD_GAMBAR = 6 * 1024 * 1024;
 
@@ -27,7 +27,8 @@ function kunci_(kerja) {
 function buku_() { if (!prop_('SHEET_ID')) throw ralat_('Sistem belum dipasang.'); return SpreadsheetApp.openById(prop_('SHEET_ID')); }
 
 // ===== WEB =====
-function doGet() {
+function doGet(e) {
+  if (e && e.parameter && e.parameter.action === 'kemasKini' && !dalamKod_()) return json_(kemasKiniTerus_());
   const baharu = pintu_('doGet'); if (baharu) return baharu();
   return json_({ ok: true, nama: 'Admin Laman Pengakap', versi: VERSI });
 }
@@ -186,7 +187,7 @@ function pasang() {
   console.log(teks);
 }
 
-// ===== KEMAS KINI KOD (hanya bila Sir tekan menu) =====
+// ===== KEMAS KINI KOD (butang di /admin, atau terus oleh Claude melalui /exec?action=kemasKini) =====
 // Google tidak membenarkan Apps Script API dalam projek biasa (walaupun dihidupkan di usersettings), jadi kaedah Hari Sukan digunakan:
 // kod yang ditampal = KOD ASAS. Kod baharu dari GitHub diuji, disimpan dalam Script Properties KOD_ISI*, dan setiap pintu masuk menyerahkan kerja
 // kepadanya (pintu_). Kod tersimpan rosak → kod asas digunakan. Skop, trigger, menu atau pintu masuk baharu → naikkan ASAS_MIN = VERSI (perlu ditampal semula).
@@ -253,6 +254,13 @@ function kemasKiniKod_() {
   if (!ok) throw ralat_('Kod baharu gagal ujian. Tiada perubahan dibuat.');
   simpanKod_(kod, versi);
   return 'Kod dikemas kini kepada versi ' + versi + '. Web terus menggunakannya; URL tidak berubah.';
+}
+/** Tanpa kod admin (permintaan Sir: Claude kemas kini terus). Selamat dibuka sesiapa: hanya memasang kod dari repo dan cabang tetap di atas. Sekali seminit. */
+function kemasKiniTerus_() {
+  const c = CacheService.getScriptCache();
+  if (c.get('kemas')) return { ok: false, ralat: 'Baru disemak. Cuba lagi selepas seminit.' };
+  c.put('kemas', '1', 60);
+  try { return { ok: true, mesej: kunci_(kemasKiniKod_) }; } catch (x) { console.error(x && x.stack ? x.stack : x); return { ok: false, ralat: x.pengguna ? x.message : 'Ralat sistem.' }; }
 }
 function menuKemasKini() {
   let t;
