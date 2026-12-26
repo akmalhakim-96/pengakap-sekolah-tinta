@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pendaftaran ahli 2027 · Pengakap Sekolah Tinta</title>
+<meta name="description" content="Borang pendaftaran ahli Pengakap Sekolah Tinta bagi tahun 2027, diisi oleh ibu bapa atau penjaga.">
+<meta name="theme-color" content="#103B39">
+<meta property="og:title" content="Pendaftaran ahli Pengakap 2027"><meta property="og:description" content="Ibu bapa Sekolah Tinta boleh mendaftarkan anak sebagai ahli Pengakap terus dari telefon."><meta property="og:type" content="website">
+<link rel="icon" href="assets/img/favicon.png"><link rel="apple-touch-icon" href="assets/img/ikon-180.png">
+<link rel="preload" href="assets/fonts/national-park-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/style.css"><link rel="stylesheet" href="assets/css/daftar.css">
+</head>
+<body data-laman="daftar">
+<script src="assets/js/kerangka.js"></script>
+<main id="isi">
+<div class="bekas tajuk-laman"><h1>Pendaftaran ahli 2027</h1><p id="pengenalan">Diisi oleh ibu bapa atau penjaga. Satu borang untuk seorang anak. Sediakan kad pengenalan atau MyKid anak.</p></div>
+<div class="bekas" id="ruang">
+<form class="borang" id="borang" novalidate>
+<fieldset><legend>Maklumat anak</legend>
+<label>Nama penuh<small>Seperti dalam kad pengenalan</small><input class="besar" name="NAMA" autocomplete="off" required maxlength="120"></label>
+<label>No. kad pengenalan atau MyKid<small>Bukan warganegara: isi nombor pasport</small><input class="besar" name="NOMBOR KAD PENGENALAN" autocomplete="off" required maxlength="20"></label>
+<label>Tarikh lahir<input name="TARIKH LAHIR" type="date" required></label>
+<div class="pilih" role="radiogroup" aria-labelledby="l-jantina"><b id="l-jantina">Jantina</b><div><label><input type="radio" name="JANTINA" value="LELAKI" required>Lelaki</label><label><input type="radio" name="JANTINA" value="PEREMPUAN">Perempuan</label></div></div>
+<label class="separuh">Keturunan<input name="KETURUNAN" autocomplete="off" required maxlength="60"></label>
+<label class="separuh">Agama<input name="AGAMA" autocomplete="off" required maxlength="60"></label>
+</fieldset>
+<fieldset><legend>Maklumat Pengakap</legend>
+<label>Kelas tahun 2027<small>Jika belum tahu, tulis tahun atau tingkatan sahaja</small><input name="KELAS" autocomplete="off" required maxlength="60"></label>
+<div class="pilih" role="radiogroup" aria-labelledby="l-unit"><b id="l-unit">Unit</b><div class="susun"><label><input type="radio" name="AHLI" value="PENGAKAP KANAK-KANAK" required>Pengakap Kanak-Kanak (sekolah rendah)</label><label><input type="radio" name="AHLI" value="PENGAKAP MUDA">Pengakap Muda (sekolah menengah)</label></div></div>
+<div class="pilih" role="radiogroup" aria-labelledby="l-ahli"><b id="l-ahli">Pernah menjadi ahli?</b><div><label><input type="radio" name="KEAHLIAN" value="AHLI BARU" required>Belum, ahli baharu</label><label><input type="radio" name="KEAHLIAN" value="AHLI LAMA">Ya, ahli lama</label></div></div>
+<label class="lama" hidden>No. keahlian (jika ingat)<input class="besar" name="NOMBOR KEAHLIAN" autocomplete="off" maxlength="40"></label>
+<label class="lama" hidden>Tahun mula menjadi ahli (jika ingat)<input name="TAHUN MASUK" inputmode="numeric" autocomplete="off" maxlength="4"></label>
+</fieldset>
+<fieldset><legend>Ibu, bapa atau penjaga</legend>
+<label>Nama penuh<input class="besar" name="NAMA PENJAGA" autocomplete="name" required maxlength="120"></label>
+<div class="pilih" role="radiogroup" aria-labelledby="l-hub"><b id="l-hub">Hubungan dengan anak</b><div><label><input type="radio" name="HUBUNGAN" value="IBU" required>Ibu</label><label><input type="radio" name="HUBUNGAN" value="BAPA">Bapa</label><label><input type="radio" name="HUBUNGAN" value="PENJAGA">Penjaga</label></div></div>
+<label>No. telefon<input name="TELEFON" type="tel" autocomplete="tel" required maxlength="20"></label>
+<label>Emel (jika ada)<input name="EMEL" type="email" autocomplete="email" maxlength="120"></label>
+<label>Alamat rumah<textarea name="ALAMAT" autocomplete="street-address" required maxlength="300"></textarea></label>
+<label class="separuh">Poskod<input name="POSKOD" inputmode="numeric" autocomplete="postal-code" required maxlength="5"></label>
+<label class="separuh">Bandar<input name="BANDAR" autocomplete="address-level2" required maxlength="60"></label>
+<label>Negeri<select name="NEGERI" autocomplete="address-level1" required><option>Selangor</option><option>Kuala Lumpur</option><option>Putrajaya</option><option>Johor</option><option>Kedah</option><option>Kelantan</option><option>Labuan</option><option>Melaka</option><option>Negeri Sembilan</option><option>Pahang</option><option>Perak</option><option>Perlis</option><option>Pulau Pinang</option><option>Sabah</option><option>Sarawak</option><option>Terengganu</option></select></label>
+</fieldset>
+<fieldset><legend>Jika berlaku kecemasan</legend>
+<label>Nama orang untuk dihubungi<small>Selain penjaga di atas, jika boleh</small><input class="besar" name="NAMA KECEMASAN" autocomplete="off" required maxlength="120"></label>
+<label>No. telefon<input name="TELEFON KECEMASAN" type="tel" autocomplete="off" required maxlength="20"></label>
+</fieldset>
+<fieldset><legend>Kebenaran</legend>
+<div class="kotak"><label class="setuju"><input type="checkbox" name="setuju" required><span>Saya ibu, bapa atau penjaga anak ini. Saya membenarkan anak saya menjadi ahli Persekutuan Pengakap Malaysia melalui Sekolah Tinta.</span></label></div>
+<p class="halus">Maklumat ini digunakan untuk urusan Pengakap sahaja dan tidak dipaparkan di laman ini.</p>
+</fieldset>
+<label class="perangkap" aria-hidden="true">Laman web<input name="laman" tabindex="-1" autocomplete="off"></label>
+<div class="ralat-borang" id="ralat" role="alert" hidden></div>
+<button class="butang">Hantar pendaftaran</button>
+</form>
+</div>
+</main>
+<noscript><p class="bekas seksyen">Borang ini memerlukan JavaScript. <a href="info.html#borang">Guna borang PDF</a>.</p></noscript>
+<script type="module" src="assets/js/daftar.js"></script>
+</body>
+</html>

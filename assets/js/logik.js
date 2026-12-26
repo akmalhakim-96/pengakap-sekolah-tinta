@@ -91,3 +91,12 @@ export function huraiSyarat(teks) {
   }
   return hasil;
 }
+
+/** No. MyKad/MyKid → {lahir: "2017-03-05", jantina}. Selain 12 nombor yang sah: null. */
+export function bacaKp(kp, hari = hariIni()) {
+  const n = String(kp || '').replace(/[\s-]/g, '');
+  if (!/^\d{12}$/.test(n)) return null;
+  const abad = Number(n.slice(0, 2)) > Number(hari.slice(2, 4)) ? '19' : '20', lahir = `${abad}${n.slice(0, 2)}-${n.slice(2, 4)}-${n.slice(4, 6)}`, t = new Date(lahir + 'T00:00:00Z');
+  if (isNaN(t) || t.toISOString().slice(0, 10) !== lahir) return null;
+  return { lahir, jantina: Number(n[11]) % 2 ? 'LELAKI' : 'PEREMPUAN' };
+}

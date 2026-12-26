@@ -27,3 +27,7 @@ Tab IBU BAPA = "Soalan ibu bapa" di laman utama. Kod dikemas kini melalui butang
 Claude mengemas kini kod terus (permintaan Sir, 25 Dis 2026): gabung ke main, kemudian buka ADMIN_URL + `?action=kemasKini` dan sahkan `versi`.
 WAJIB naikkan VERSI dalam Kod.gs setiap kali ia diubah.
 Dirancang: Telegram untuk arahan, gambar, draf dan kelulusan Sir (agent Aktiviti).
+
+## Pendaftaran ahli (`/daftar.html`)
+Borang umum (medan ikut PPM-1A) → `daftar_` dalam `admin-script/Kod.gs` → Sheet PERIBADI yang dicipta sendiri (Script Property DAFTAR_ID). Jangan simpan dalam Sheet laman: ia umum.
+Jawapan pelayan tidak boleh mendedahkan rekod sedia ada. Tujuh lajur pertama ikut susunan senarai ahli dalam MASTER PENGAKAP. Tahun baharu: tukar DAFTAR_TAHUN dan teks 2027 dalam daftar.html, index.html, info.js, admin.js.
