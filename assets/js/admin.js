@@ -35,7 +35,7 @@ function masuk() {
 }
 function utama() {
   const b = info.bilangan;
-  laman('Admin Pengakap', `<button class="butang" data-baharu="AKTIVITI">+ Tambah aktiviti</button><button class="butang kosong" data-baharu="HEBAHAN">+ Tambah hebahan</button>${Object.entries(BAHAGIAN).map(([k, v]) => `<button class="ad-kad" data-tab="${k}"><span><b>${v.nama}</b><small>${b[k]} rekod</small></span><i>Buka</i></button>`).join('')}<a class="butang gelap" href="index.html" target="_blank">Lihat laman ibu bapa</a><button class="butang kosong" id="kk">Kemas kini kod sistem</button>`);
+  laman('Admin Pengakap', `<button class="butang" data-baharu="AKTIVITI">+ Tambah aktiviti</button><button class="butang kosong" data-baharu="HEBAHAN">+ Tambah hebahan</button>${Object.entries(BAHAGIAN).map(([k, v]) => `<button class="ad-kad" data-tab="${k}"><span><b>${v.nama}</b><small>${b[k]} rekod</small></span><i>Buka</i></button>`).join('')}${info.daftar ? (info.daftar.url ? `<a class="ad-kad" style="text-decoration:none;color:inherit" href="${esc(info.daftar.url)}" target="_blank" rel="noopener"><span><b>Pendaftaran ahli 2027</b><small>${info.daftar.bilangan} borang diterima</small></span><i>Buka Sheet</i></a>` : '<p class="ad-bantu">Pendaftaran ahli 2027: belum ada borang diterima.</p>') : ''}<a class="butang gelap" href="index.html" target="_blank">Lihat laman ibu bapa</a><button class="butang kosong" id="kk">Kemas kini kod sistem</button>`);
   $('#kk').onclick = e => { if (confirm('Ambil kod terbaharu daripada GitHub?')) kerja(e.target, 'Mengemas kini…', async () => mesej((await api('kemasKini')).mesej)); };
 }
 const nama = (t, d) => t === 'TAKWIM' ? `${d.AKTIVITI || 'Perjumpaan'}${d.UNIT ? ', ' + d.UNIT : ''}` : t === 'ORGANISASI' ? d.JAWATAN : d.TAJUK || d.NAMA || d.SOALAN;

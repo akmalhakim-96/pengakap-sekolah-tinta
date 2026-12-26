@@ -1,0 +1,19 @@
+.borang{display:grid;gap:2.4rem;max-width:680px;padding-block:1rem 4rem}
+.borang fieldset{border:0;padding:0;margin:0;min-width:0;display:grid;gap:1.1rem;grid-template-columns:repeat(2,minmax(0,1fr))}
+.borang legend{font:800 1.55rem/1.2 var(--tajuk);padding:0;margin-bottom:1.1rem}
+.borang fieldset>*{grid-column:1/-1}.borang fieldset>.separuh{grid-column:span 1}
+.borang label{font-weight:700;display:block}.borang label small{display:block;font-weight:400;color:var(--teks2);font-size:.95rem}
+.borang input:not([type=radio]):not([type=checkbox]),.borang select,.borang textarea{display:block;width:100%;margin-top:.35rem;font:400 1.0625rem/1.5 var(--badan);color:inherit;background:#fff;border:1.5px solid #5F8B86;border-radius:10px;padding:.65rem .8rem;min-height:50px}
+.borang textarea{min-height:92px;resize:vertical}
+.borang .besar{text-transform:uppercase}
+.pilih{border:0;padding:0;margin:0}.pilih>b{display:block;margin-bottom:.35rem}
+.pilih>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,104px),1fr));gap:.6rem}.pilih>.susun{grid-template-columns:1fr}
+.borang .pilih label,.borang .setuju{display:flex;align-items:center;gap:.65rem;background:#fff;border:1.5px solid #5F8B86;border-radius:10px;padding:.6rem .85rem;min-height:50px;font-weight:600;cursor:pointer}
+.borang .pilih label:has(:checked),.borang .setuju:has(:checked){border-color:var(--aspen);box-shadow:inset 0 0 0 1.5px var(--aspen);background:var(--laut2)}
+.borang input[type=radio],.borang input[type=checkbox]{flex:none;width:22px;height:22px;margin:0;accent-color:var(--aspen)}
+.borang .setuju{align-items:flex-start;font-weight:400;padding:.9rem}
+.borang .salah{border-color:var(--merah)!important}.ralat-medan{display:block;color:#A81F25;font-weight:600;font-size:.98rem;margin-top:.3rem}
+.ralat-borang{background:#FBE4E4;color:#7E1519;border-radius:10px;padding:.85rem 1rem;font-weight:600}
+.borang .butang{width:100%;min-height:54px;font-size:1.12rem}.borang .butang[disabled]{opacity:.65;cursor:wait}
+.perangkap{position:absolute;left:-9999px}
+.siap{max-width:600px;padding-block:1rem 4rem;display:grid;gap:1.1rem}.siap .papan b{font:800 clamp(2rem,9vw,3rem)/1.1 var(--tajuk);display:block;margin-top:.2rem}
