@@ -99,6 +99,7 @@ function borang(t, r) {
     e.preventDefault(); const b = f.querySelector('.butang:not([type=button])');
     kerja(b, 'Menyimpan…', async () => {
       const o = ambil();
+      if (t === 'HEBAHAN' && baharu && !o['TARIKH MULA']) o['TARIKH MULA'] = hariIni().split('-').reverse().join('/');   // tanpa tarikh mula, hebahan tersusun paling bawah
       if (t === 'AKTIVITI') {
         if (!o.TAJUK || !o.TARIKH) throw new Error('Isi tajuk dan tarikh dahulu.');
         for (const [i, x] of foto.entries()) if (!x.id) { b.textContent = `Menghantar gambar ${i + 1} daripada ${foto.length}…`; x.id = (await api('gambar', { nama: `${tarikhIso(o.TARIKH)} ${o.TAJUK} ${i + 1}`, isi: x.url.split(',')[1] })).id; }
