@@ -33,6 +33,11 @@ Apps Script API tidak digunakan (Google tidak membenarkannya dalam projek biasa)
 
 **Jika diminta menampal semula:** ganti seluruh isi `Code.gs`, simpan, kemudian *Deploy › Manage deployments* › ✏️ › *Version*: **New version** › *Deploy*.
 
+## Hantar dari Sheet nombor sijil
+
+Dalam Sheet data, tab `TETAPAN`: `SENARAI SIJIL` | pautan Sheet nombor sijil. Setiap tab Sheet itu perlu lajur NAMA, NO SIJIL, HANTAR (kotak semak) dan STATUS;
+KAD PENGENALAN, TARIKH LULUS dan LENCANA dibaca jika ada. Tanda HANTAR → sijil dijana dan menunggu Pemimpin Unit.
+
 ## Ujian
 
 ```
