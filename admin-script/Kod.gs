@@ -2,7 +2,7 @@
  * ADMIN LAMAN PENGAKAP · Sekolah Tinta
  * Pelayan untuk halaman /admin: menulis ke Google Sheet kandungan laman dan menyimpan gambar ke Drive.
  * Repo AWAM: kod admin dan ID Sheet takwim koko JANGAN ditulis di sini.
- * Script Properties: SHEET_ID, FOLDER, KOD_ADMIN, KOKO_ID, DAFTAR_ID, DAFTAR_FOLDER, DAFTAR_FOLDER_TTD (Sheet, folder PDF dan tandatangan pendaftaran ahli: peribadi, dicipta sendiri), SALAH (kiraan kod salah), KOD_ISI* (kod tersimpan).
+ * Script Properties: SHEET_ID, FOLDER, KOD_ADMIN (huruf besar), GOD_MASTER, KOKO_ID, DAFTAR_ID, DAFTAR_FOLDER, DAFTAR_FOLDER_TTD (Sheet, folder PDF dan tandatangan pendaftaran ahli: peribadi, dicipta sendiri), SALAH (kiraan kod salah), KOD_ISI* (kod tersimpan).
  */
 const TAB = {
   HEBAHAN: { lajur: ['TAJUK', 'KETERANGAN', 'TARIKH MULA', 'TARIKH TAMAT', 'PAUTAN'], wajib: ['TAJUK'] },
@@ -12,7 +12,7 @@ const TAB = {
   ORGANISASI: { lajur: ['BAHAGIAN', 'JAWATAN', 'NAMA'], wajib: ['JAWATAN'] },
   'IBU BAPA': { lajur: ['SOALAN', 'JAWAPAN'], wajib: ['SOALAN', 'JAWAPAN'] }
 };
-const VERSI = 4;   // WAJIB dinaikkan setiap kali fail ini diubah
+const VERSI = 5;   // WAJIB dinaikkan setiap kali fail ini diubah
 const ASAS_MIN = 2;   // kod asas paling lama yang boleh menjalankan fail ini
 const HAD_TEKS = 8000, HAD_GAMBAR = 6 * 1024 * 1024;
 
@@ -33,14 +33,14 @@ function doGet(e) {
   return json_({ ok: true, nama: 'Admin Laman Pengakap', versi: VERSI });
 }
 function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
-const TINDAKAN = { masuk: masuk_, senarai: senarai_, simpan: simpan_, padam: padam_, gambar: gambar_, takwimKoko: () => kunci_(segerakKoko_), kemasKini: () => ({ mesej: kunci_(kemasKiniKod_) }) };
+const TINDAKAN = { masuk: masuk_, senarai: senarai_, simpan: simpan_, padam: padam_, gambar: gambar_, tukarKod: b => kunci_(() => tukarKod_(b)), takwimKoko: () => kunci_(segerakKoko_), kemasKini: () => ({ mesej: kunci_(kemasKiniKod_) }) };
 function doPost(e) {
   try {
     let b;
     try { b = JSON.parse(e.postData.contents); } catch (x) { throw ralat_('Permintaan tidak sah.'); }
     const baharu = b.action !== 'kemasKini' && pintu_('doPost'); if (baharu) return baharu(e);   // kemas kini sentiasa oleh kod asas
     if (b.action === 'daftar') return json_(Object.assign({ ok: true }, daftar_(b)));   // borang umum ibu bapa: tanpa kod, menulis sahaja
-    semakKod_(b.kod);
+    if (!(b.action === 'tukarKod' && prop_('GOD_MASTER'))) semakKod_(b.kod);   // God Master boleh menukar kod admin walaupun kod admin terlupa
     if (!Object.prototype.hasOwnProperty.call(TINDAKAN, b.action)) throw ralat_('Tindakan tidak dikenali.');
     return json_(Object.assign({ ok: true }, TINDAKAN[b.action](b)));
   } catch (x) {
@@ -54,9 +54,25 @@ function semakKod_(k) {
   if (salah >= 20) throw ralat_('Terlalu banyak cubaan. Cuba lagi selepas 10 minit.');
   if (!betul || String(k || '').trim().toUpperCase() !== betul) { c.put('salah', String(salah + 1), 600); Utilities.sleep(1000); throw ralat_('Kod admin tidak sah.'); }
 }
+/** Sir memilih kod sendiri. Kali pertama: kod admin semasa sudah cukup, dan God Master wajib ditetapkan. Selepas itu: God Master wajib, jadi kod admin yang diteka tidak boleh mengunci Sir keluar. */
+function tukarKod_(b) {
+  const god = prop_('GOD_MASTER'), kod = String(b.kodBaru || '').trim().toUpperCase(), godBaru = String(b.godBaru || '').trim();
+  if (god) {
+    const c = CacheService.getScriptCache(), salah = Number(c.get('salahGod') || 0);
+    if (salah >= 5) throw ralat_('Terlalu banyak cubaan God Master. Cuba lagi selepas 10 minit.');
+    if (String(b.god || '').trim() !== god) { c.put('salahGod', String(salah + 1), 600); Utilities.sleep(1000); throw ralat_('God Master salah.'); }
+  } else if (!godBaru) throw ralat_('Tetapkan God Master juga.');
+  if (!kod && !godBaru) throw ralat_('Isi kod yang hendak ditukar.');
+  [kod, godBaru].forEach(x => { if (x && (x.length < 8 || x.length > 100)) throw ralat_('Setiap kod mesti sekurang-kurangnya 8 aksara.'); });
+  if ((kod || prop_('KOD_ADMIN')) === (godBaru || god).toUpperCase()) throw ralat_('Kod admin dan God Master mesti berlainan.');
+  if (godBaru) setProp_('GOD_MASTER', godBaru);
+  if (kod) setProp_('KOD_ADMIN', kod);
+  try { MailApp.sendEmail({ to: Session.getEffectiveUser().getEmail(), name: 'Pengakap Sekolah Tinta', subject: 'Kod laman Pengakap telah ditukar', body: 'Kod admin atau God Master halaman admin laman Pengakap baru sahaja ditukar. Kod baharu tidak ditulis dalam emel ini.\n\nJika bukan anda, beritahu Claude segera.' }); } catch (e) { console.error('Emel makluman: ' + e.message); }
+  return { mesej: 'Kod sudah ditukar.' };
+}
 function masuk_() {
   const o = {}; Object.keys(TAB).forEach(n => { o[n] = tab_(n).baris.length; });
-  return { bilangan: o, koko: !!prop_('KOKO_ID'), daftar: ringkasDaftar_() };
+  return { bilangan: o, koko: !!prop_('KOKO_ID'), god: !!prop_('GOD_MASTER'), daftar: ringkasDaftar_() };
 }
 
 // ===== SHEET =====
