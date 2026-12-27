@@ -118,7 +118,7 @@ test('emel: sekali sahaja setiap perubahan, tanpa nama murid', () => {
   const o = sedia(); o.S.props.EMEL_COORDINATOR = 'c@contoh.test'; o.jana([ALI, { nama: 'MUHAMMAD ABU BIN CONTOH', kelas: '2 CONTOH', no: '2', ic: IC }]);
   o.w.panggil('semakEmel'); o.w.panggil('semakEmel');
   A.equal(o.S.emel.length, 1); A.match(o.S.emel[0].subject, /^2 sijil/); A.ok(!/ALI|ABU/.test(o.S.emel[0].body + o.S.emel[0].htmlBody));
-  o.putus('COORDINATOR', 'TOLAK', o.data('COORDINATOR').menunggu.map(s => s.t), 'salah'); o.w.panggil('semakEmel');
+  o.putus('COORDINATOR', 'TOLAK', o.data('COORDINATOR').menunggu.map(s => s.t), 'salah'); o.w.panggil('semakEmel'); A.equal(o.S.emel.length, 1, 'edit Sheet tidak mempercepat emel'); o.S.props.EMEL_PADA = '0'; o.w.panggil('semakEmel');
   A.equal(o.S.emel[1].to, 'sir@contoh.test'); A.match(o.S.emel[1].body, /\/urus/);
 });
 test('template: susunan baharu tidak mengubah sijil lama; susunan rosak ditolak; imej hanya untuk dalaman', () => {
@@ -141,7 +141,7 @@ test('pasang(): skrip berasingan dengan SEDIA; kod dihantar sekali ke emel pemil
   const g = GasTiruan.cipta({ tanpaSheet: true, helai: { lembaran: {}, induk: { 'SEMUA MURID': JSON.parse(JSON.stringify(MURID)) } } }), S = g.keadaan;
   const w = GasTiruan.muat(KOD + "\nconst SEDIA = { ADMIN_ID: 'lembaran', MASTER_ID: 'induk' };", g, ['pasang']);
   w.panggil('pasang'); const k = S.props.KOD_ADMIN;
-  A.deepEqual(Object.keys(S.helai.lembaran), ['LENCANA', 'TEMPLATE', 'SIJIL', 'LOG']); A.equal(S.helai.lembaran.LENCANA.length, 33); A.match(S.log, /5 murid/);
+  A.deepEqual(Object.keys(S.helai.lembaran), ['LENCANA', 'TEMPLATE', 'SIJIL', 'TETAPAN', 'LOG']); A.equal(S.helai.lembaran.LENCANA.length, 33); A.match(S.log, /5 murid/);
   A.equal(S.emel.length, 1); A.equal(S.emel[0].to, 'pemilik@contoh.test'); A.ok(S.emel[0].body.includes(k) && S.emel[0].body.includes(S.props.GOD_MASTER)); A.match(k, /^[A-Z2-9]{12}$/); A.notEqual(k, S.props.GOD_MASTER); A.ok(!S.log.includes(k));
   w.panggil('pasang'); A.equal(S.props.KOD_ADMIN, k); A.equal(S.emel.length, 1); A.deepEqual(S.trigger, ['semakEmel']); A.equal(S.helai.lembaran.LENCANA.length, 33);
   A.ok(w.post({ action: 'urusData', kod: k }).ok);
@@ -153,6 +153,51 @@ test('kepandaian perlu nama; kepandaian lain bukan pendua; tarikh setiap murid',
   A.deepEqual(o.senarai().map(s => [s.butir, s.tarikh]), [['KOLEKSI HOBI', '2026-02-19'], ['MEMASAK', '2026-12-24']]);
   A.match(j({ no: '3', butir: 'X', tarikh: '19 Feb' }).ralat, /tarikh/);
   o.template(); A.ok(o.jana([Object.assign({}, ALI, { butir: 'DIABAIKAN' })]).ok); A.equal(o.senarai()[2].butir, '');
+});
+// ---------- Sheet nombor sijil ----------
+function denganSheet() {
+  const o = sedia(), k = ['NO', 'NAMA', 'KAD PENGENALAN', 'TARIKH LULUS', 'NO SIJIL'], h = ['KELUAR SIJIL', 'HANTAR', 'STATUS']; o.template('L07'); o.template('L25');
+  o.S.helai.utama.TETAPAN = [['PERKARA', 'NILAI'], ['SENARAI SIJIL', 'https://docs.google.com/spreadsheets/d/' + 'x'.repeat(30) + '/edit?usp=x']];
+  o.S.fail['x'.repeat(30)] = { nama: 'senarai', kongsi: 'ANYONE_WITH_LINK' };
+  const H = o.S.helai['x'.repeat(30)] = {
+    KELULUSAN: [['TAJUK', ''], ['', ''], ['Hantar semua', false], ['', '']],
+    LA: [k.concat(h), [1, 'Ali Bin Rekaan', '000000-00-0001', '15 JANUARI 2026', 'A-1', '', false, ''], [2, 'MOHD ABU BIN CONTOH', '', '1/2/2026', 'A-2', '', false, ''], [3, 'SITI BINTI REKAAN', IC, '15 OGOS 2026', 'A-3', '', false, ''], [4, "NUR A'IN BINTI UJIAN", '', '', 'A-4', '/', false, ''], [5, '', '', '', 'A-5', '', false, '']],
+    LK: [k.concat('LENCANA', h), [1, 'ALI BIN REKAAN', '', '19 FEB 2026', 'K-1', 'PELUKIS', '', false, ''], [2, 'ALI BIN REKAAN', '', '19 FEB 2026', 'K-2', 'TERBANG', '', false, '']],
+    'LA PM': [k.concat(h), [1, 'ALI BIN REKAAN', '', '15/3/2026', 'M-1', '', false, '']], CATATAN: [['BEBAS'], ['apa-apa']] };
+  o.H = H; o.edit = () => o.w.panggil('semakEmel'); o.status = (t, r) => H[t][r][H[t][0].indexOf('STATUS')]; o.tanda = (t, r, v) => { const i = H[t][0].indexOf('HANTAR'); if (v !== undefined) H[t][r][i] = v; return H[t][r][i]; };
+  return o;
+}
+test('Sheet: status setiap baris; tiada apa dihantar tanpa tanda; pencetus edit dipasang sekali', () => {
+  const o = denganSheet(); o.edit(); o.edit();
+  A.deepEqual([1, 2, 3, 4, 5].map(r => o.status('LA', r)), ['Sedia dihantar', '⚠ Isi no. kad pengenalan.', '⚠ Semak nama. Mungkin: SITI BINTI REKAAN (4 CONTOH) / SITI BINTI REKAAN (6 CONTOH)', 'Sudah dikeluarkan', '']);
+  A.match(o.status('LK', 1), /kad pengenalan/); A.match(o.status('LK', 2), /tiada dalam sistem/); A.equal(o.senarai().length, 0); A.equal(o.H.CATATAN.length, 2);
+  A.deepEqual(o.S.trigger, ['semakEmel@' + 'x'.repeat(30)]); A.match(o.H.KELULUSAN[4][1], /Restricted/); A.deepEqual(o.H.KELULUSAN[6], ['Sedia dihantar', 1]);
+});
+test('Sheet: tanda HANTAR → dijana, status mengikut kelulusan, tolak dibetulkan dalam Sheet', () => {
+  const o = denganSheet(); o.tanda('LA', 1, true); o.tanda('LA', 2, true); o.edit();
+  let s = o.senarai(); A.equal(s.length, 1); A.deepEqual([s[0].nama, s[0].no, s[0].tarikh, s[0].lid, s[0].ic], ['ALI BIN REKAAN', 'A-1', '2026-01-15', 'L01', IC]);
+  A.equal(o.tanda('LA', 1), false); A.equal(o.tanda('LA', 2), true, 'tanda kekal sehingga lengkap'); A.equal(o.status('LA', 1), 'Menunggu Pemimpin Unit');
+  o.edit(); A.equal(o.senarai().length, 1, 'tidak berganda');
+  o.H.LA[2][2] = '000000-00-0002'; o.edit(); s = o.senarai(); A.equal(s.length, 2); A.equal(s[1].tarikh, '2026-02-01'); A.equal(s[1].nama, 'MUHAMMAD ABU BIN CONTOH'); A.equal(o.tanda('LA', 2), false);
+  A.ok(o.putus('COORDINATOR', 'LULUS', [s[0].t]).ok); A.equal(o.status('LA', 1), 'Menunggu Guru Besar'); A.ok(o.putus('PRINCIPAL', 'LULUS', [s[0].t]).ok); A.equal(o.status('LA', 1), 'Siap, boleh diambil');
+  A.ok(o.putus('COORDINATOR', 'TOLAK', [s[1].t], 'no salah').ok); A.equal(o.status('LA', 2), 'Ditolak · Pemimpin Unit: no salah');
+  o.H.LA[2][4] = 'A-22'; o.tanda('LA', 2, true); o.edit(); s = o.senarai(); A.equal(s.length, 2); A.deepEqual([s[1].no, s[1].status], ['A-22', 'MENUNGGU PEMIMPIN UNIT']);
+  A.ok(o.admin({ action: 'batal', t: s[1].t, sebab: 'ujian' }).ok); A.equal(o.status('LA', 2), 'Dibatalkan · ujian'); o.tanda('LA', 2, true); o.edit(); A.equal(o.senarai().length, 3);
+  o.tanda('LK', 1, true); o.edit(); A.deepEqual([o.senarai()[3].lid, o.senarai()[3].ic], ['L07', IC], 'kad pengenalan lama diguna semula');
+  o.tanda('LA PM', 1, true); o.edit(); A.equal(o.senarai()[4].lid, 'L25');
+});
+test('Sheet: hantar semua tidak menghantar yang sudah dikeluarkan; no. berulang ditanda', () => {
+  const o = denganSheet(); o.H.LA.push([6, 'MUHAMMAD ABU BIN CONTOH', '000000000002', '1/2/2026', 'A-1', '', false, '']); o.H.KELULUSAN[2][1] = true; o.edit();
+  A.deepEqual(o.senarai().map(s => s.no), ['A-1']); A.equal(o.H.KELULUSAN[2][1], false); A.match(o.H.KELULUSAN[3][1], /1 sijil dihantar/); A.match(o.status('LA', 6), /sudah digunakan untuk ALI/); A.equal(o.status('LA', 4), 'Sudah dikeluarkan');
+});
+test('Sheet melalui /urus: pilih murid senama, isi kad pengenalan; baris yang berubah tidak dihantar; kegagalan Sheet tidak mengganggu', () => {
+  const o = denganSheet(), h = p => o.admin({ action: 'sheetHantar', pilih: p }); A.match(o.w.post({ action: 'sheetHantar', kod: 'x' }).ralat, /Kod admin/); A.match(o.admin({ action: 'urusData' }).sheet, /x{30}/);
+  const b = o.admin({ action: 'sheetData' }).baris; A.equal(b.length, 7); const siti = b[2]; A.equal(siti.calon.length, 2);
+  let r = h([{ tab: 'LA', r: 4, no: siti.no, nama: siti.nama, murid: siti.calon[1] }, { tab: 'LA', r: 5, no: 'A-4', nama: "NUR A'IN BINTI UJIAN", ic: '000000000009' }, { tab: 'LA', r: 3, no: 'LAIN', nama: 'X' }]);
+  A.equal(r.bil, 1); A.match(r.mesej, /1 baris perlu dilengkapkan\. 1 baris sudah berubah/); A.equal(o.senarai()[0].kelas, '6 CONTOH');
+  A.equal(h([{ tab: 'LA', r: 3, no: 'A-2', nama: 'MOHD ABU BIN CONTOH', ic: 'A1234567' }]).bil, 1); A.equal(o.H.LA[2][2], '', 'kad pengenalan tidak ditulis ke Sheet');
+  delete o.S.helai['x'.repeat(30)]; o.S.senyap = true; A.ok(o.jana([ALI]).ok); A.ok(o.putus('COORDINATOR', 'LULUS', o.data('COORDINATOR').menunggu.map(s => s.t)).ok);
+  o.S.helai.utama.TETAPAN = [['PERKARA', 'NILAI']]; A.match(o.admin({ action: 'sheetData' }).ralat, /belum disambung/); A.equal(o.admin({ action: 'urusData' }).sheet, '');
 });
 // ---------- Kemas kini kod ----------
 const SHA = 'a'.repeat(40), VERSI = Number(/^const VERSI = (\d+);/m.exec(KOD)[1]), ganti = (n, k) => (k || KOD).replace(/^const VERSI = \d+;/m, `const VERSI = ${n};`);
@@ -170,6 +215,7 @@ function projek(kod, props) {
   const segar = () => { const c = vm.createContext(Object.assign({}, g.servis)); vm.runInContext(KOD, c); return c; };
   P.jalan = () => { segar().menuKemasKini(); return S.log; };
   P.versi = () => JSON.parse(segar().doGet({}).teks).versi;
+  P.terus = () => JSON.parse(segar().doGet({ parameter: { action: 'kemasKini' } }).teks);
   P.post = b => JSON.parse(segar().doPost({ postData: { contents: JSON.stringify(b) } }).teks);
   return P;
 }
@@ -188,6 +234,11 @@ test('kemas kini kod: gagal atau tidak sesuai → tiada perubahan', () => {
 test('kemas kini kod: kod tersimpan rosak → kod asas digunakan dan boleh dibaiki', () => {
   const x = projek(ganti(VERSI + 1)); x.jalan(); x.S.cache = {}; x.S.props.KOD_ISI_A0 = 'rosak'; A.equal(x.versi(), VERSI);
   x.kod = ganti(VERSI + 2); A.match(x.jalan(), /dikemas kini/); A.equal(x.versi(), VERSI + 2);
+});
+test('kemas kini terus melalui /exec: oleh kod asas atau kod tersimpan, sekali seminit', () => {
+  const x = projek(ganti(VERSI + 1)); A.match(x.terus().mesej, /dikemas kini/); A.equal(x.versi(), VERSI + 1); A.match(x.terus().ralat, /seminit/);
+  x.S.cache = {}; x.kod = ganti(VERSI + 2); A.match(x.terus().mesej, /dikemas kini/); A.equal(x.versi(), VERSI + 2, 'kod tersimpan mengemas kini dirinya');
+  x.S.cache = {}; x.kod = ganti(VERSI + 3).replace(/^const ASAS_MIN = \d+;/m, `const ASAS_MIN = ${VERSI + 1};`); A.match(x.terus().ralat, /perlu ditampal/); A.equal(x.versi(), VERSI + 2);
 });
 test('setiap fungsi dalam PINTU menyerahkan kerja kepada kod terkini', () => {
   const p = /const PINTU = \[(.*)\]/.exec(KOD)[1].match(/\w+/g); p.forEach(f => A.match(KOD, new RegExp(`function ${f}\\(e?\\) \\{\\n  const baharu = pintu_\\('${f}'\\); if \\(baharu\\) return baharu\\(e?\\);`), f));
