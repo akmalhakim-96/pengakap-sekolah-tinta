@@ -30,13 +30,28 @@ async function kerja(b, teks, f) { const asal = b?.textContent; if (b) { b.disab
 function keluar() { kod = ''; info = null; localStorage.removeItem('pengakap_admin'); masuk(); }
 
 function masuk() {
-  laman('Admin Pengakap', ADMIN_URL ? '<form id="f" style="display:grid;gap:.9rem"><label>Kod admin<input name="kod" autocomplete="current-password" autocapitalize="characters" required></label><button class="butang">Masuk</button><p class="ad-bantu">Kod dihantar ke emel Sir Akmal semasa pemasangan.</p></form>' : '<p>Halaman admin belum disambungkan.</p>');
+  laman('Admin Pengakap', ADMIN_URL ? '<form id="f" style="display:grid;gap:.9rem"><label>Kod admin<input name="kod" autocomplete="current-password" autocapitalize="characters" required></label><button class="butang">Masuk</button><p class="ad-bantu">Kali pertama: guna kod dalam emel sekolah. Selepas God Master ditetapkan, kod admin boleh ditukar di bawah.</p></form><button class="butang kosong" id="lupa">Tukar kod dengan God Master</button>' : '<p>Halaman admin belum disambungkan.</p>');
+  if ($('#lupa')) $('#lupa').onclick = tukarKod;
   const f = $('#f'); if (f) f.onsubmit = e => { e.preventDefault(); kod = f.kod.value.trim().toUpperCase(); kerja(f.querySelector('button'), 'Menyemak…', async () => { info = await api('masuk'); $('#mesej').hidden = true; localStorage.setItem('pengakap_admin', kod); utama(); }); };
 }
 function utama() {
   const b = info.bilangan;
-  laman('Admin Pengakap', `<button class="butang" data-baharu="AKTIVITI">+ Tambah aktiviti</button><button class="butang kosong" data-baharu="HEBAHAN">+ Tambah hebahan</button>${Object.entries(BAHAGIAN).map(([k, v]) => `<button class="ad-kad" data-tab="${k}"><span><b>${v.nama}</b><small>${b[k]} rekod</small></span><i>Buka</i></button>`).join('')}${info.daftar ? (info.daftar.url ? `<a class="ad-kad" style="text-decoration:none;color:inherit" href="${esc(info.daftar.url)}" target="_blank" rel="noopener"><span><b>Pendaftaran ahli 2027</b><small>${info.daftar.bilangan} borang diterima</small></span><i>Buka Sheet</i></a>${info.daftar.folder ? `<a class="ad-kad" style="text-decoration:none;color:inherit" href="${esc(info.daftar.folder)}" target="_blank" rel="noopener"><span><b>Borang PDF</b><small>Folder PENDAFTARAN 2027</small></span><i>Buka folder</i></a>` : ''}` : '<p class="ad-bantu">Pendaftaran ahli 2027: belum ada borang diterima.</p>') : ''}<a class="butang gelap" href="index.html" target="_blank">Lihat laman ibu bapa</a><button class="butang kosong" id="kk">Kemas kini kod sistem</button>`);
+  laman('Admin Pengakap', `<button class="butang" data-baharu="AKTIVITI">+ Tambah aktiviti</button><button class="butang kosong" data-baharu="HEBAHAN">+ Tambah hebahan</button>${Object.entries(BAHAGIAN).map(([k, v]) => `<button class="ad-kad" data-tab="${k}"><span><b>${v.nama}</b><small>${b[k]} rekod</small></span><i>Buka</i></button>`).join('')}${info.daftar ? (info.daftar.url ? `<a class="ad-kad" style="text-decoration:none;color:inherit" href="${esc(info.daftar.url)}" target="_blank" rel="noopener"><span><b>Pendaftaran ahli 2027</b><small>${info.daftar.bilangan} borang diterima</small></span><i>Buka Sheet</i></a>${info.daftar.folder ? `<a class="ad-kad" style="text-decoration:none;color:inherit" href="${esc(info.daftar.folder)}" target="_blank" rel="noopener"><span><b>Borang PDF</b><small>Folder PENDAFTARAN 2027</small></span><i>Buka folder</i></a>` : ''}` : '<p class="ad-bantu">Pendaftaran ahli 2027: belum ada borang diterima.</p>') : ''}<a class="butang gelap" href="index.html" target="_blank">Lihat laman ibu bapa</a><button class="butang kosong" id="tk">Tukar kod admin</button><button class="butang kosong" id="kk">Kemas kini kod sistem</button>`);
+  $('#tk').onclick = tukarKod;
   $('#kk').onclick = e => { if (confirm('Ambil kod terbaharu daripada GitHub?')) kerja(e.target, 'Mengemas kini…', async () => mesej((await api('kemasKini')).mesej)); };
+}
+function tukarKod() {
+  const g = !info || info.god, m = (n, label, b, w) => `<label>${label}<small><br>${b}</small><input name="${n}" type="password" autocomplete="new-password" ${w ? 'required' : ''} ${n === 'god' ? '' : 'minlength="8"'}></label>`;
+  laman('Tukar kod admin', `<form id="f" style="display:grid;gap:1rem">${g ? m('god', 'God Master sekarang', 'Wajib untuk menukar kod.', true) : ''}${m('kodBaru', 'Kod admin baharu', 'Untuk masuk ke halaman ini. Sekurang-kurangnya 8 aksara; huruf besar atau kecil sama sahaja.' + (g ? ' Kosong: kekal.' : ''), !g)}${m('godBaru', g ? 'God Master baharu' : 'God Master', (g ? 'Kosong: kekal.' : 'Untuk menukar kod pada masa depan. Simpan untuk Sir sahaja.') + ' Huruf besar dan kecil dibezakan.', !g)}<label style="display:flex;gap:.6rem;align-items:center"><input type="checkbox" id="tunjuk" style="width:auto">Tunjuk kod</label><button class="butang">Simpan kod</button><p class="ad-bantu">Elakkan kod yang mudah diteka seperti nama sekolah atau 123. Sistem sijil ada kodnya sendiri.</p></form>`, info ? utama : masuk);
+  isi.onclick = null;
+  const f = $('#f'), v = n => f.elements[n]?.value.trim() || '';
+  $('#tunjuk').onchange = e => f.querySelectorAll('input[name]').forEach(i => { i.type = e.target.checked ? 'text' : 'password'; });
+  f.onsubmit = e => { e.preventDefault(); kerja(f.querySelector('.butang'), 'Menyimpan…', async () => {
+    const r = await api('tukarKod', { god: v('god'), kodBaru: v('kodBaru'), godBaru: v('godBaru') });
+    if (v('kodBaru')) { kod = v('kodBaru').toUpperCase(); localStorage.setItem('pengakap_admin', kod); }
+    if (info) { info.god = true; utama(); } else masuk();
+    mesej(r.mesej);
+  }); };
 }
 const nama = (t, d) => t === 'TAKWIM' ? `${d.AKTIVITI || 'Perjumpaan'}${d.UNIT ? ', ' + d.UNIT : ''}` : t === 'ORGANISASI' ? d.JAWATAN : d.TAJUK || d.NAMA || d.SOALAN;
 function kecil(t, d) {

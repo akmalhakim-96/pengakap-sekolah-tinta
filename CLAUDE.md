@@ -25,6 +25,7 @@ Pilihan B Sir Akmal (25 Dis 2026). `admin.html` + `assets/js/admin.js` → Apps 
 ID Sheet koko dan kod admin dalam Script Properties sahaja. Takwim: baris SUMBER=KOKO diganti setiap hari jam 5 pagi; program lain tidak disentuh.
 Tab IBU BAPA = "Soalan ibu bapa" di laman utama. Kod dikemas kini melalui butang di /admin (kaedah kod asas + KOD_ISI*, sama seperti sijil; bukan Apps Script API).
 Claude mengemas kini kod terus (permintaan Sir, 25 Dis 2026): gabung ke main, kemudian buka ADMIN_URL + `?action=kemasKini` dan sahkan `versi`.
+Kod admin dipilih Sir sendiri di /admin › Tukar kod admin (perlu God Master selepas kali pertama). Kod sebenar JANGAN dalam repo, PR atau memori.
 WAJIB naikkan VERSI dalam Kod.gs setiap kali ia diubah.
 Dirancang: Telegram untuk arahan, gambar, draf dan kelulusan Sir (agent Aktiviti).
 
