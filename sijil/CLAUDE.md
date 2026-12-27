@@ -13,6 +13,10 @@ Semua dalam Sheet, Drive peribadi atau Script Properties. Data contoh mesti reka
 - Sir masukkan nama + no. sijil → jana → Pemimpin Unit lulus → Guru Besar lulus → terus masuk rekod murid.
 - Tidak mengikut sistem Firebase lama.
 - Nama murid tidak dikecilkan pada sijil; pecah baris (sama seperti sijil sukan).
+- Sheet "NO SIJIL PENGAKAP" Sir ialah SUMBER senarai (25 Dis 2026): Sir isi baris, tanda HANTAR (kotak semak; butang lukisan & menu tidak berfungsi dalam aplikasi Android), STATUS ditulis balik. Pautannya dalam tab TETAPAN Sheet data sahaja.
+  Tab KELULUSAN = panel "Hantar semua yang sedia" (B3). `/urus` › Dari Google Sheet menunjukkan senarai yang sama. LA = Keahlian, WB = Penunggang Basikal, LK ikut lajur LENCANA, "PM" = Pengakap Muda. "/" pada KELUAR SIJIL = sudah dikeluarkan, tidak dihantar oleh "hantar semua".
+  Kad pengenalan yang diisi di `/urus` tidak ditulis ke Sheet itu.
+- Kod dikemas kini: gabung ke main, buka `API_URL?action=kemasKini` (v5 ke atas), sahkan `versi`. Fungsi `semakEmel` juga pintu untuk edit Sheet (pencetus onEdit), supaya kod tidak perlu ditampal.
 - Tampalan mesti menerima susunan Sheet Sir "NO SIJIL PENGAKAP" terus: NO | NAMA | TARIKH LULUS | NO SIJIL | LENCANA | KELUAR SIJIL. Tarikh ikut setiap murid.
 - Lencana Kepandaian perlu nama kepandaian (cth. KOLEKSI HOBI): medan `butir`, lajur KEPANDAIAN.
 - Jawatan pelulus: **Pemimpin Unit** dahulu, kemudian **Guru Besar** (ikut sijil sebenar; bukan Coordinator/Principal). Kunci dalaman kekal COORDINATOR/PRINCIPAL.

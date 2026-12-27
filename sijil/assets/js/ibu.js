@@ -7,7 +7,7 @@
     if (!r.murid.length) { $('#hasil').innerHTML = '<div class="kosong"><strong>Tiada sijil siap untuk nama ini.</strong><p>Semak ejaan nama. Sijil yang masih menunggu kelulusan belum dipaparkan.</p></div>'; return; }
     $('#hasil').innerHTML = r.murid.map(function (m) {
       return '<section class="murid"><header><h2 data-asal>' + esc(m.nama) + '</h2><p><span data-asal dir="ltr">' + esc(m.kelas) + '</span> · <span>' + m.sijil.length + ' sijil</span></p></header><ul class="sijil-murid">' + m.sijil.map(function (s) {
-        return '<li><span class="unit unit-' + (s.unit === 'PM' ? 'pm' : 'pkk') + '" data-asal>' + esc(s.unit) + '</span><div><strong data-asal>' + esc(s.lencana + (s.butir ? ' · ' + s.butir : '')) + '</strong><small><span>' + tarikh(s.tarikh) + '</span> · <span data-asal dir="ltr">' + esc(s.no) + '</span></small></div>' +
+        return '<li><span class="unit unit-' + (s.unit === 'PM' ? 'pm' : 'pkk') + '" data-asal>' + esc(s.unit) + '</span><div><strong data-asal>' + esc(s.lencana + (s.butir ? ' · ' + s.butir : '')) + '</strong><small><span>' + tarikh(s.tarikh) + '</span>' + (s.no ? ' · <span data-asal dir="ltr">' + esc(s.no) + '</span>' : '') + '</small></div>' +
           (s.sedia ? '<a class="btn btn-hijau" href="' + A.pautanSijil(s.t) + '">Lihat sijil</a>' : '<em>PDF sedang disediakan</em>') + '</li>';
       }).join('') + '</ul></section>';
     }).join('') + (r.lebih ? '<p class="nota">' + r.lebih + ' murid lagi. Taip nama lebih penuh.</p>' : '');

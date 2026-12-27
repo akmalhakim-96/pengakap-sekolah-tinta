@@ -13,7 +13,7 @@ muatInfo().then(i => {
   };
   $('#pilih-seragam').onclick = e => { const b = e.target.closest('button'); if (b) seragam(b.dataset.k); };
   seragam('pkk');
-  $('#isi-borang').innerHTML = i.borang.map((b, n) => `<a class="butang${n ? ' kosong' : ''}" href="${b.url}" target="_blank" rel="noopener">${b.nama}</a>`).join('') + `<a class="butang kosong" href="${i.semak}" target="_blank" rel="noopener">Semak keahlian</a>`;
+  $('#isi-borang').innerHTML = '<a class="butang" href="daftar.html">Daftar ahli 2027</a>' + i.borang.map(b => `<a class="butang kosong" href="${b.url}" target="_blank" rel="noopener">${b.nama}</a>`).join('') + `<a class="butang kosong" href="${i.semak}" target="_blank" rel="noopener">Semak keahlian</a>`;
   $('#isi-undang').innerHTML = i.undang.map((u, n) => `<details class="undang"><summary><span>${n + 1}</span>${u.nama}</summary><div><p>${u.bunyi}</p><ul>${u.tafsir.map(t => `<li>${t}</li>`).join('')}</ul></div></details>`).join('');
   $('#isi-lambang').innerHTML = i.lambang.map(l => `<div class="lambang"><img src="${l.gambar}" alt="Lambang ${l.nama}" width="170" height="170" loading="lazy" style="object-fit:contain"><div><h3>${l.nama}</h3><p style="margin-top:.4rem;max-width:65ch">${l.pengenalan}</p><dl>${l.maksud.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></div></div>`).join('');
   $('#isi-visi').innerHTML = i.visi.map(v => `<div><h3>${v.nama}</h3><p class="halus">${v.penuh}</p><p style="margin-top:.9rem"><b>Visi 2023.</b> ${v.visi}</p><p style="margin-top:.9rem"><b>Misi.</b> ${v.misi}</p></div>`).join('');
