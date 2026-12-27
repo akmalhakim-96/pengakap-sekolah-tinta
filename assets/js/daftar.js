@@ -25,7 +25,6 @@ function semak(el) {
   if (el.name === 'NOMBOR KAD PENGENALAN') { const k = v.replace(/[\s-]/g, ''); return (/^\d+$/.test(k) ? bacaKp(k) : /^[a-z0-9]{5,20}$/i.test(k)) ? '' : 'Semak semula. Kad pengenalan ada 12 nombor.'; }
   if (el.type === 'date') return el.validity.valid ? '' : 'Semak semula tarikh ini.';
   if (el.type === 'email') return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? '' : 'Semak semula emel.';
-  if (el.name === 'POSKOD') return /^\d{5}$/.test(v) ? '' : 'Poskod ada 5 nombor.';
   return '';
 }
 function ralat(t) { const r = document.querySelector('#ralat'); r.textContent = t; r.hidden = !t; }
@@ -74,7 +73,7 @@ q('#ttd-hantar').onclick = async () => {
   const data = Object.fromEntries([...new FormData(f)].filter(([k]) => k !== 'laman'));
   data['TARIKH LAHIR'] = data['TARIKH LAHIR'].split('-').reverse().join('/');
   if (data.KEAHLIAN !== 'AHLI LAMA') data.PANGKAT = 'TIADA';
-  const b = q('#ttd-hantar'), semua = dlg.querySelectorAll('button'), ttd = kanvas.toDataURL('image/png').split(',')[1];
+  const b = q('#ttd-hantar'), semua = dlg.querySelectorAll('button'), ttd = kanvas.toDataURL('image/jpeg', 0.9).split(',')[1];
   sibuk = true; kanvas.style.pointerEvents = 'none'; semua.forEach(x => { x.disabled = true; }); b.textContent = 'Menghantar…'; ralatTtd('');
   try {
     let r;

@@ -29,5 +29,6 @@ WAJIB naikkan VERSI dalam Kod.gs setiap kali ia diubah.
 Dirancang: Telegram untuk arahan, gambar, draf dan kelulusan Sir (agent Aktiviti).
 
 ## Pendaftaran ahli (`/daftar.html`)
-Borang umum (medan pilihan Sir daripada PPM-1A, 27 Dis 2026; tandatangan ibu bapa dibuka selepas semua diisi, disimpan dalam folder Drive peribadi DAFTAR_FOLDER) → `daftar_` dalam `admin-script/Kod.gs` → Sheet PERIBADI yang dicipta sendiri (Script Property DAFTAR_ID). Jangan simpan dalam Sheet laman: ia umum.
+Borang umum (medan pilihan Sir daripada PPM-1A, 27 Dis 2026; tandatangan ibu bapa dibuka selepas semua diisi, semua fail dalam folder Drive peribadi "PENDAFTARAN 2027", DAFTAR_FOLDER) → `daftar_` dalam `admin-script/Kod.gs` → Sheet PERIBADI yang dicipta sendiri (Script Property DAFTAR_ID). Jangan simpan dalam Sheet laman: ia umum.
 Jawapan pelayan tidak boleh mendedahkan rekod sedia ada. Tujuh lajur pertama ikut susunan senarai ahli dalam MASTER PENGAKAP. Tahun baharu: tukar DAFTAR_TAHUN dan teks 2026/2027 dalam daftar.html, index.html, info.js, admin.js.
+Setiap pendaftaran dijana sebagai PDF borang rasmi PPM-1(A) (permintaan Sir): `admin-script/ppm-1a.pdf` ialah borang asal PPM Daerah Petaling (RM 7.00; SELANGOR/PETALING pracetak dibuang) dengan objek kosong /TintaIsi dan /TintaTtd; `binaPdf_` mengisinya, dan nilai tetap ada dalam DAFTAR_TETAP. PDF yang gagal dicuba semula jam 5 pagi; kosongkan sel BORANG PDF untuk menjana semula.

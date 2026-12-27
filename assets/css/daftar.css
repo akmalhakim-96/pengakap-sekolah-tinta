@@ -3,8 +3,7 @@
 .borang legend{font:800 1.55rem/1.2 var(--tajuk);padding:0;margin-bottom:1.1rem}
 .borang fieldset>*{grid-column:1/-1}.borang fieldset>.separuh{grid-column:span 1}
 .borang label{font-weight:700;display:block}.borang label small{display:block;font-weight:400;color:var(--teks2);font-size:.95rem}
-.borang input:not([type=radio]),.borang select,.borang textarea{display:block;width:100%;margin-top:.35rem;font:400 1.0625rem/1.5 var(--badan);color:inherit;background:#fff;border:1.5px solid #5F8B86;border-radius:10px;padding:.65rem .8rem;min-height:50px}
-.borang textarea{min-height:92px;resize:vertical}
+.borang input:not([type=radio]),.borang select{display:block;width:100%;margin-top:.35rem;font:400 1.0625rem/1.5 var(--badan);color:inherit;background:#fff;border:1.5px solid #5F8B86;border-radius:10px;padding:.65rem .8rem;min-height:50px}
 .borang .besar{text-transform:uppercase}
 .pilih{border:0;padding:0;margin:0}.pilih>b{display:block;margin-bottom:.35rem}
 .pilih>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,104px),1fr));gap:.6rem}.pilih>.susun{grid-template-columns:1fr}
