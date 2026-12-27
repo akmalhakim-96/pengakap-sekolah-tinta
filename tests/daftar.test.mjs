@@ -37,3 +37,4 @@ test('teks panjang dirapatkan tanpa huruf hilang', () => {
   const g = baru(), t = 'NO 12A BLOK B PANGSAPURI SERI CONTOH JALAN CONTOH SATU PERDANA 3/14B TAMAN CONTOH INDAH SEKSYEN U13 FASA 2 LORONG KIRI', kira = x => (g.c.tulisPetak_([110, 592, 30, 576, 561], x).match(/ Tj/g) || []).length;
   assert.equal(kira(t), t.replace(/ /g, '').length); assert.equal(kira('X'.repeat(95)), 95); assert.equal(kira('panjang.sekali.alamat.emel@sekolah.contoh.edu.my'), 'panjang.sekali.alamat.emel@sekolah.contoh.edu.my'.length);
 });
+test('borang ditutup: tiada rekod diterima', () => { const g = mula({ L: {} }, { SHEET_ID: 'L', KOD_ADMIN: 'BETUL', TUTUP: true }); assert.match(hantar(g).ralat, /belum dibuka/); assert.equal(g.S.BARU, undefined); });

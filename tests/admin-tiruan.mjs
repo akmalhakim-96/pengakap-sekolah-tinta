@@ -17,6 +17,6 @@ export function mula(buku, prop) {
     UrlFetchApp: { fetch: () => ({ getResponseCode: () => prop.TALIAN === 'putus' ? 500 : 200, getContent: () => [...readFileSync(new URL('../admin-script/ppm-1a.pdf', import.meta.url))].map(x => x > 127 ? x - 256 : x) }) },
     ScriptApp: { getProjectTriggers: () => [], newTrigger: () => ({ timeBased: () => ({ everyDays: () => ({ atHour: () => ({ create() {} }) }) }) }) }, Session: { getEffectiveUser: () => ({ getEmail: () => 'sir@contoh.test' }) }, MailApp: { sendEmail: m => emel.push(m) },
     ContentService: { MimeType: {}, createTextOutput: t => ({ setMimeType: () => t }) } });
-  vm.runInContext(readFileSync(new URL('../admin-script/Kod.gs', import.meta.url), 'utf8'), c);
+  vm.runInContext(readFileSync(new URL('../admin-script/Kod.gs', import.meta.url), 'utf8').replace(/^const DAFTAR_BUKA = \w+;/m, `const DAFTAR_BUKA = ${!prop.TUTUP};`), c);
   return { c, S, prop, drive, fail, emel, post: b => JSON.parse(c.doPost({ postData: { contents: typeof b === 'string' ? b : JSON.stringify({ kod: 'BETUL', ...b }) } })) };
 }

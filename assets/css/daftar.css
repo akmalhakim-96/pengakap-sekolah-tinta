@@ -1,3 +1,4 @@
+.borang[hidden]{display:none!important}
 .borang{display:grid;gap:2.4rem;max-width:680px;padding-block:1rem 4rem}
 .borang fieldset{border:0;padding:0;margin:0;min-width:0;display:grid;gap:1.1rem;grid-template-columns:repeat(2,minmax(0,1fr))}
 .borang legend{font:800 1.55rem/1.2 var(--tajuk);padding:0;margin-bottom:1.1rem}
