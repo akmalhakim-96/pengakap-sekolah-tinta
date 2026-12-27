@@ -24,6 +24,7 @@ function semak(el) {
   if (!v) return el.required ? 'Perlu diisi.' : '';
   if (el.name === 'NOMBOR KAD PENGENALAN') { const k = v.replace(/[\s-]/g, ''); return (/^\d+$/.test(k) ? bacaKp(k) : /^[a-z0-9]{5,20}$/i.test(k)) ? '' : 'Semak semula. Kad pengenalan ada 12 nombor.'; }
   if (el.type === 'date') return el.validity.valid ? '' : 'Semak semula tarikh ini.';
+  if (el.type === 'tel') return /^0\d{8,10}$/.test(v.replace(/\D/g, '').replace(/^60/, '0')) ? '' : 'Semak semula nombor telefon.';
   if (el.type === 'email') return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? '' : 'Semak semula emel.';
   return '';
 }
@@ -92,7 +93,7 @@ function siap(rujukan, nama) {
   ruang.insertAdjacentHTML('beforeend', `<div class="siap"><div class="papan"><div class="papan-dalam"><span class="label">Nombor rujukan</span><b>${esc(rujukan)}</b></div></div><p>Ambil tangkapan skrin nombor ini untuk simpanan anda.</p><button class="butang gelap" type="button">Daftar anak lain</button><a class="butang kosong" href="info.html#seragam">Lihat pakaian seragam</a></div>`);
   ruang.querySelector('.siap button').onclick = () => {
     // Maklumat penjaga dikekalkan; maklumat anak dikosongkan.
-    for (const n of ['NAMA', 'NOMBOR KAD PENGENALAN', 'TARIKH LAHIR', 'PANGKAT']) m(n).value = '';
+    for (const n of ['NAMA', 'NOMBOR KAD PENGENALAN', 'TARIKH LAHIR', 'KELAS', 'PANGKAT']) m(n).value = '';
     for (const x of f.querySelectorAll('[name=JANTINA],[name=AHLI],[name=KEAHLIAN]')) x.checked = false;
     id = idBaharu(); lama(); ruang.querySelector('.siap').remove(); f.hidden = false; f.style.display = '';
     tajuk.textContent = 'Pendaftaran ahli 2027'; p.textContent = 'Maklumat penjaga dikekalkan. Isi maklumat anak yang seterusnya.'; scrollTo(0, 0); m('NAMA').focus({ preventScroll: true });

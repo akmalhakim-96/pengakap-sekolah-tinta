@@ -26,12 +26,14 @@
 <label class="separuh">Agama<input name="AGAMA" autocomplete="off" required maxlength="60"></label>
 </fieldset>
 <fieldset><legend>Maklumat Pengakap</legend>
+<label>Kelas tahun 2027<small>Contoh: 4 Author. Jika belum tahu nama kelas, tulis darjah atau tingkatan</small><input name="KELAS" class="besar" autocomplete="off" required maxlength="60"></label>
 <div class="pilih" role="radiogroup" aria-labelledby="l-unit"><b id="l-unit">Unit</b><div class="susun"><label><input type="radio" name="AHLI" value="PENGAKAP KANAK-KANAK" required>Pengakap Kanak-Kanak</label><label><input type="radio" name="AHLI" value="PENGAKAP MUDA">Pengakap Muda</label><label><input type="radio" name="AHLI" value="PENGAKAP REMAJA">Pengakap Remaja</label></div></div>
 <div class="pilih" role="radiogroup" aria-labelledby="l-ahli"><b id="l-ahli">Pernah menjadi ahli?</b><div><label><input type="radio" name="KEAHLIAN" value="AHLI BARU" required>Belum, ahli baharu</label><label><input type="radio" name="KEAHLIAN" value="AHLI LAMA">Ya, ahli lama</label></div></div>
 <label class="lama" hidden>Pangkat tahun 2026<small>Pangkat anak dalam Pengakap tahun sebelum ini</small><select name="PANGKAT"><option value="">Pilih pangkat</option><option value="TIADA">Tiada pangkat</option><option value="KETUA KUMPULAN">Ketua Kumpulan</option><option value="KETUA PATROL">Ketua Patrol</option><option value="P.K. PATROL">Penolong Ketua Patrol</option><option value="KETUA PEK">Ketua Pek</option><option value="KETUA SEKAWAN">Ketua Sekawan</option><option value="P.K. SEKAWAN">Penolong Ketua Sekawan</option></select></label>
 </fieldset>
 <fieldset><legend>Ibu, bapa atau penjaga</legend>
 <label>Nama penuh<input class="besar" name="NAMA PENJAGA" autocomplete="name" required maxlength="120"></label>
+<label>No. telefon<input name="TELEFON" type="tel" autocomplete="tel" required maxlength="20"></label>
 <label>Emel<input name="EMEL" type="email" autocomplete="email" required maxlength="120"></label>
 </fieldset>
 <p class="halus">Maklumat ini digunakan untuk urusan Pengakap sahaja dan tidak dipaparkan di laman ini.</p>

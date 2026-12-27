@@ -131,9 +131,9 @@ function gambar_(b) {
 // ===== PENDAFTARAN AHLI (borang umum daftar.html) =====
 // Data peribadi murid: Sheet berasingan yang PERIBADI, bukan Sheet laman (yang umum). Tujuh lajur pertama ikut susunan "Senarai nama ahli pengakap" dalam MASTER.
 const DAFTAR_TAHUN = '2027';
-// NOMBOR KEAHLIAN dan KELAS dikosongkan untuk diisi Pemimpin. PANGKAT = pangkat tahun sebelum (arahan Sir, 27 Dis 2026).
-const DAFTAR_LAJUR = ['RUJUKAN', 'NOMBOR KEAHLIAN', 'NAMA', 'KELAS', 'NOMBOR KAD PENGENALAN', 'AHLI', 'STATUS', 'KEAHLIAN', 'PANGKAT', 'TARIKH LAHIR', 'JANTINA', 'KETURUNAN', 'AGAMA', 'NAMA PENJAGA', 'EMEL', 'TANDATANGAN', 'BORANG PDF', 'MASA HANTAR', 'ID BORANG'];
-const DAFTAR_SISTEM = ['RUJUKAN', 'NOMBOR KEAHLIAN', 'KELAS', 'STATUS', 'TANDATANGAN', 'BORANG PDF', 'MASA HANTAR', 'ID BORANG'], DAFTAR_WAJIB = DAFTAR_LAJUR.filter(l => DAFTAR_SISTEM.indexOf(l) < 0);
+// NOMBOR KEAHLIAN dikosongkan untuk diisi Pemimpin. PANGKAT = pangkat tahun sebelum (arahan Sir, 27 Dis 2026).
+const DAFTAR_LAJUR = ['RUJUKAN', 'NOMBOR KEAHLIAN', 'NAMA', 'KELAS', 'NOMBOR KAD PENGENALAN', 'AHLI', 'STATUS', 'KEAHLIAN', 'PANGKAT', 'TARIKH LAHIR', 'JANTINA', 'KETURUNAN', 'AGAMA', 'NAMA PENJAGA', 'TELEFON', 'EMEL', 'TANDATANGAN', 'BORANG PDF', 'MASA HANTAR', 'ID BORANG'];
+const DAFTAR_SISTEM = ['RUJUKAN', 'NOMBOR KEAHLIAN', 'STATUS', 'TANDATANGAN', 'BORANG PDF', 'MASA HANTAR', 'ID BORANG'], DAFTAR_WAJIB = DAFTAR_LAJUR.filter(l => DAFTAR_SISTEM.indexOf(l) < 0);
 const DAFTAR_PILIHAN = { AHLI: ['PENGAKAP KANAK-KANAK', 'PENGAKAP MUDA', 'PENGAKAP REMAJA'], KEAHLIAN: ['AHLI BARU', 'AHLI LAMA'], JANTINA: ['LELAKI', 'PEREMPUAN'], PANGKAT: ['TIADA', 'KETUA KUMPULAN', 'KETUA PATROL', 'P.K. PATROL', 'KETUA PEK', 'KETUA SEKAWAN', 'P.K. SEKAWAN'] };
 // Sama pada setiap borang (diberi Sir, 27 Dis 2026). Alamat = alamat sekolah, jadi ibu bapa tidak ditanya alamat.
 const DAFTAR_TETAP = { KUMPULAN: '115', DAERAH: 'PETALING PERDANA', NEGERI: 'SELANGOR', SEKOLAH: 'SEKOLAH TINTA', ALAMAT: 'SEKOLAH TINTA', POSKOD: '40150', BANDAR: 'SHAH ALAM' };
@@ -162,6 +162,7 @@ function semakDaftar_(d) {
   if (/^\d+$/.test(kp) ? kp.length !== 12 : !/^[A-Z0-9]{5,20}$/.test(kp)) throw ralat_('Nombor kad pengenalan mesti 12 nombor. Bukan warganegara: isi nombor pasport.');
   o['NOMBOR KAD PENGENALAN'] = /^\d+$/.test(kp) ? kp.slice(0, 6) + '-' + kp.slice(6, 8) + '-' + kp.slice(8) : kp;
   o['TARIKH LAHIR'] = hbt_(o['TARIKH LAHIR']); if (!o['TARIKH LAHIR']) throw ralat_('Tarikh lahir tidak sah.');
+  o.TELEFON = o.TELEFON.replace(/\D/g, '').replace(/^60/, '0'); if (!/^0\d{8,10}$/.test(o.TELEFON)) throw ralat_('Nombor telefon tidak sah.');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(o.EMEL)) throw ralat_('Emel tidak sah.');
   return o;
 }
@@ -192,7 +193,7 @@ function saizJpeg_(x) {
 // admin-script/ppm-1a.pdf = borang asal PPM Daerah Petaling (RM 7.00) dengan dua objek kosong: TintaIsi (teks) dan TintaTtd (imej tandatangan).
 // PDF siap = fail itu + kemas kini tambahan (incremental update) yang menggantikan dua objek tersebut.
 /** Petak pada borang, dalam pt: [x, y atas, bilangan petak, baris berikutnya...]. */
-const PETAK = { TAHUN: [530.04, 787.6, 2], NEGERI0: [60.12, 754.39, 12], KUMPULAN: [275.04, 754.39, 3], DAERAH0: [335.04, 754.39, 15], NAMA: [110.04, 720.79, 30, 705.31], KP: [110.04, 682.75, 12], HARI: [335.04, 682.75, 2], BULAN: [380.04, 682.75, 2], THN: [425.04, 682.75, 4], JANTINA: [545.04, 682.75, 1], KETURUNAN: [110.04, 654.79, 12], AGAMA: [335.04, 654.79, 10], PENJAGA: [110.04, 631.03, 30, 615.31], ALAMAT: [110.04, 592.51, 30, 576.79, 561.55], POSKOD: [110.04, 538.63, 5], BANDAR: [230.04, 537.55, 22], NEGERI: [110.04, 514.15, 15], EMEL: [110.04, 491.35, 30], SEKOLAH: [110.04, 278.95, 30], KUMPULAN2: [110.04, 255.31, 3], DAERAH2: [200.04, 255.31, 24], NEGERI2: [110.04, 232.87, 30] };
+const PETAK = { TAHUN: [530.04, 787.6, 2], NEGERI0: [60.12, 754.39, 12], KUMPULAN: [275.04, 754.39, 3], DAERAH0: [335.04, 754.39, 15], NAMA: [110.04, 720.79, 30, 705.31], KP: [110.04, 682.75, 12], HARI: [335.04, 682.75, 2], BULAN: [380.04, 682.75, 2], THN: [425.04, 682.75, 4], JANTINA: [545.04, 682.75, 1], KETURUNAN: [110.04, 654.79, 12], AGAMA: [335.04, 654.79, 10], PENJAGA: [110.04, 631.03, 30, 615.31], ALAMAT: [110.04, 592.51, 30, 576.79, 561.55], POSKOD: [110.04, 538.63, 5], BANDAR: [230.04, 537.55, 22], NEGERI: [110.04, 514.15, 15], TEL1: [380.04, 514.15, 3], TEL2: [440.04, 514.15, 8], EMEL: [110.04, 491.35, 30], DARJAH: [530.04, 302.95, 2], SEKOLAH: [110.04, 278.95, 30], KUMPULAN2: [110.04, 255.31, 3], DAERAH2: [200.04, 255.31, 24], NEGERI2: [110.04, 232.87, 30] };
 const TANDA = { 'AHLI BARU': [112.8, 358.75], 'AHLI LAMA': [112.8, 341], 'PENGAKAP KANAK-KANAK': [205.08, 358.75], 'PENGAKAP MUDA': [205.08, 341], 'PENGAKAP REMAJA': [205.08, 322.39], 'KETUA KUMPULAN': [370.08, 358.75], 'KETUA PATROL': [370.08, 341], 'P.K. PATROL': [370.08, 322.39], 'KETUA PEK': [480.12, 358.75], 'KETUA SEKAWAN': [480.12, 341], 'P.K. SEKAWAN': [480.12, 322.39] };
 const LEBAR_HB = [278, 333, 474, 556, 556, 889, 722, 238, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 333, 333, 584, 584, 584, 611, 975, 722, 722, 722, 722, 667, 611, 778, 722, 278, 556, 722, 611, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 333, 278, 333, 584, 556, 333, 556, 611, 556, 611, 556, 333, 611, 611, 278, 278, 556, 278, 889, 611, 611, 611, 611, 389, 556, 333, 611, 556, 778, 556, 556, 500, 389, 280, 389, 584];
 /** Pecah ikut perkataan kepada `n` baris × `had` petak; null jika tidak muat. */
@@ -215,7 +216,8 @@ function isiBorang_(d) {
   const L = String(d['TARIKH LAHIR']).split('/'), T = (n, v) => tulisPetak_(PETAK[n], v), K = DAFTAR_TETAP, hantar = String(d['MASA HANTAR']).slice(0, 10);
   let o = 'q\n0.05 0.09 0.35 rg 0.05 0.09 0.35 RG\nBT\n';
   o += T('TAHUN', DAFTAR_TAHUN.slice(2)) + T('NEGERI0', K.NEGERI) + T('KUMPULAN', K.KUMPULAN) + T('DAERAH0', K.DAERAH.length > PETAK.DAERAH0[2] ? K.DAERAH.replace(/ /g, '') : K.DAERAH) + T('NAMA', d.NAMA) + T('KP', d['NOMBOR KAD PENGENALAN'].replace(/-/g, '')) + T('HARI', L[0]) + T('BULAN', L[1]) + T('THN', L[2]) + T('JANTINA', d.JANTINA.charAt(0));
-  o += T('KETURUNAN', d.KETURUNAN) + T('AGAMA', d.AGAMA) + T('PENJAGA', d['NAMA PENJAGA']) + T('ALAMAT', K.ALAMAT) + T('POSKOD', K.POSKOD) + T('BANDAR', K.BANDAR) + T('NEGERI', K.NEGERI) + T('EMEL', d.EMEL);
+  o += T('KETURUNAN', d.KETURUNAN) + T('AGAMA', d.AGAMA) + T('PENJAGA', d['NAMA PENJAGA']) + T('ALAMAT', K.ALAMAT) + T('POSKOD', K.POSKOD) + T('BANDAR', K.BANDAR) + T('NEGERI', K.NEGERI) + T('TEL1', d.TELEFON.slice(0, 3)) + T('TEL2', d.TELEFON.slice(3)) + T('EMEL', d.EMEL);
+  o += T('DARJAH', (/\d+/.exec(d.KELAS) || [d.KELAS])[0]);   // petak kecil: "4 AUTHOR" → 4; nama penuh kelas ada dalam Sheet
   o += T('SEKOLAH', K.SEKOLAH) + T('KUMPULAN2', K.KUMPULAN) + T('DAERAH2', K.DAERAH) + T('NEGERI2', K.NEGERI);
   o += '/IsiN 10 Tf\n1 0 0 1 156 85.5 Tm (' + hantar + ') Tj\nET\n1.3 w 1 J 1 j\n';
   [d.KEAHLIAN, d.AHLI, d.PANGKAT].forEach(k => { const t = TANDA[k]; if (t) o += (t[0] + 0.3) + ' ' + (t[1] - 4.2) + ' m ' + (t[0] + 2.2) + ' ' + (t[1] - 7) + ' l ' + (t[0] + 6.2) + ' ' + (t[1] + 1.2) + ' l S\n'; });
