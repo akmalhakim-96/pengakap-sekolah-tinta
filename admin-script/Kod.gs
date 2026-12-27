@@ -2,7 +2,7 @@
  * ADMIN LAMAN PENGAKAP · Sekolah Tinta
  * Pelayan untuk halaman /admin: menulis ke Google Sheet kandungan laman dan menyimpan gambar ke Drive.
  * Repo AWAM: kod admin dan ID Sheet takwim koko JANGAN ditulis di sini.
- * Script Properties: SHEET_ID, FOLDER, KOD_ADMIN, KOKO_ID, DAFTAR_ID (Sheet peribadi pendaftaran ahli, dicipta sendiri), SALAH (kiraan kod salah), KOD_ISI* (kod tersimpan).
+ * Script Properties: SHEET_ID, FOLDER, KOD_ADMIN, KOKO_ID, DAFTAR_ID dan DAFTAR_FOLDER (Sheet dan folder tandatangan pendaftaran ahli: peribadi, dicipta sendiri), SALAH (kiraan kod salah), KOD_ISI* (kod tersimpan).
  */
 const TAB = {
   HEBAHAN: { lajur: ['TAJUK', 'KETERANGAN', 'TARIKH MULA', 'TARIKH TAMAT', 'PAUTAN'], wajib: ['TAJUK'] },
@@ -131,10 +131,11 @@ function gambar_(b) {
 // ===== PENDAFTARAN AHLI (borang umum daftar.html) =====
 // Data peribadi murid: Sheet berasingan yang PERIBADI, bukan Sheet laman (yang umum). Tujuh lajur pertama ikut susunan "Senarai nama ahli pengakap" dalam MASTER.
 const DAFTAR_TAHUN = '2027';
-const DAFTAR_LAJUR = ['RUJUKAN', 'NOMBOR KEAHLIAN', 'NAMA', 'KELAS', 'NOMBOR KAD PENGENALAN', 'AHLI', 'STATUS', 'KEAHLIAN', 'TAHUN MASUK', 'TARIKH LAHIR', 'JANTINA', 'KETURUNAN', 'AGAMA', 'NAMA PENJAGA', 'HUBUNGAN', 'TELEFON', 'EMEL', 'ALAMAT', 'POSKOD', 'BANDAR', 'NEGERI', 'NAMA KECEMASAN', 'TELEFON KECEMASAN', 'KEBENARAN', 'MASA HANTAR', 'ID BORANG'];
-const DAFTAR_WAJIB = ['NAMA', 'KELAS', 'NOMBOR KAD PENGENALAN', 'AHLI', 'KEAHLIAN', 'TARIKH LAHIR', 'JANTINA', 'KETURUNAN', 'AGAMA', 'NAMA PENJAGA', 'HUBUNGAN', 'TELEFON', 'ALAMAT', 'POSKOD', 'BANDAR', 'NEGERI', 'NAMA KECEMASAN', 'TELEFON KECEMASAN'];
-const DAFTAR_PILIHAN = { AHLI: ['PENGAKAP KANAK-KANAK', 'PENGAKAP MUDA'], KEAHLIAN: ['AHLI BARU', 'AHLI LAMA'], JANTINA: ['LELAKI', 'PEREMPUAN'], HUBUNGAN: ['IBU', 'BAPA', 'PENJAGA'] };
-const DAFTAR_SISTEM = ['RUJUKAN', 'STATUS', 'KEBENARAN', 'MASA HANTAR', 'ID BORANG'], DAFTAR_HAD_JAM = 300;
+// NOMBOR KEAHLIAN dan KELAS dikosongkan untuk diisi Pemimpin. PANGKAT = pangkat tahun sebelum (arahan Sir, 27 Dis 2026).
+const DAFTAR_LAJUR = ['RUJUKAN', 'NOMBOR KEAHLIAN', 'NAMA', 'KELAS', 'NOMBOR KAD PENGENALAN', 'AHLI', 'STATUS', 'KEAHLIAN', 'PANGKAT', 'TARIKH LAHIR', 'JANTINA', 'KETURUNAN', 'AGAMA', 'NAMA PENJAGA', 'EMEL', 'ALAMAT', 'POSKOD', 'BANDAR', 'NEGERI', 'TANDATANGAN', 'MASA HANTAR', 'ID BORANG'];
+const DAFTAR_SISTEM = ['RUJUKAN', 'NOMBOR KEAHLIAN', 'KELAS', 'STATUS', 'TANDATANGAN', 'MASA HANTAR', 'ID BORANG'], DAFTAR_WAJIB = DAFTAR_LAJUR.filter(l => DAFTAR_SISTEM.indexOf(l) < 0);
+const DAFTAR_PILIHAN = { AHLI: ['PENGAKAP KANAK-KANAK', 'PENGAKAP MUDA', 'PENGAKAP REMAJA'], KEAHLIAN: ['AHLI BARU', 'AHLI LAMA'], JANTINA: ['LELAKI', 'PEREMPUAN'], PANGKAT: ['TIADA', 'KETUA KUMPULAN', 'KETUA PATROL', 'P.K. PATROL', 'KETUA PEK', 'KETUA SEKAWAN', 'P.K. SEKAWAN'] };
+const DAFTAR_HAD_JAM = 300, HAD_TTD = 200 * 1024;
 
 function helaiDaftar_() {
   if (prop_('DAFTAR_ID')) return SpreadsheetApp.openById(prop_('DAFTAR_ID')).getSheetByName('PENDAFTARAN ' + DAFTAR_TAHUN) || tabDaftar_(SpreadsheetApp.openById(prop_('DAFTAR_ID')));
@@ -157,17 +158,27 @@ function semakDaftar_(d) {
   if (/^\d+$/.test(kp) ? kp.length !== 12 : !/^[A-Z0-9]{5,20}$/.test(kp)) throw ralat_('Nombor kad pengenalan mesti 12 nombor. Bukan warganegara: isi nombor pasport.');
   o['NOMBOR KAD PENGENALAN'] = /^\d+$/.test(kp) ? kp.slice(0, 6) + '-' + kp.slice(6, 8) + '-' + kp.slice(8) : kp;
   o['TARIKH LAHIR'] = hbt_(o['TARIKH LAHIR']); if (!o['TARIKH LAHIR']) throw ralat_('Tarikh lahir tidak sah.');
-  ['TELEFON', 'TELEFON KECEMASAN'].forEach(l => { o[l] = o[l].replace(/\D/g, '').replace(/^60/, '0'); if (!/^0\d{8,10}$/.test(o[l])) throw ralat_('Nombor ' + l.toLowerCase() + ' tidak sah.'); });
   if (!/^\d{5}$/.test(o.POSKOD)) throw ralat_('Poskod mesti 5 nombor.');
-  if (o.EMEL && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(o.EMEL)) throw ralat_('Emel tidak sah.');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(o.EMEL)) throw ralat_('Emel tidak sah.');
   return o;
+}
+/** Tandatangan ibu bapa: PNG dalam folder Drive peribadi (tidak dikongsi). */
+function semakTtd_(isi) {
+  let x; try { x = Utilities.base64Decode(String(isi || '').slice(0, HAD_TTD * 2)); } catch (e) { x = []; }
+  if (!x.length || (x[0] & 255) !== 0x89 || x[1] !== 0x50 || x[2] !== 0x4E || x[3] !== 0x47) throw ralat_('Tandatangan ibu bapa atau penjaga diperlukan.');
+  if (x.length > HAD_TTD) throw ralat_('Tandatangan terlalu besar. Padam dan cuba lagi.');
+  return x;
+}
+function simpanTtd_(x, rujukan) {
+  let f; try { f = prop_('DAFTAR_FOLDER') && DriveApp.getFolderById(prop_('DAFTAR_FOLDER')); } catch (e) { /* dipadam: cipta baharu */ }
+  if (!f) { f = DriveApp.createFolder('Tandatangan pendaftaran Pengakap (peribadi)'); setProp_('DAFTAR_FOLDER', f.getId()); }
+  return 'https://drive.google.com/file/d/' + f.createFile(Utilities.newBlob(x, 'image/png', rujukan + '.png')).getId() + '/view';
 }
 /** Tidak memulangkan apa-apa tentang rekod sedia ada, supaya orang luar tidak boleh menyemak data murid melalui borang ini. */
 function daftar_(b) {
   if (b.laman) return { rujukan: 'P' + DAFTAR_TAHUN + '-000' };   // medan perangkap: diisi oleh bot sahaja
-  if (b.setuju !== true) throw ralat_('Tandakan kebenaran ibu bapa atau penjaga.');
   const id = String(b.id || ''); if (!/^[a-z0-9-]{16,40}$/i.test(id)) throw ralat_('Permintaan tidak sah.');
-  const o = semakDaftar_(b.data || {});
+  const o = semakDaftar_(b.data || {}), ttd = semakTtd_(b.ttd);
   return kunci_(() => {
     const c = CacheService.getScriptCache(), n = Number(c.get('daftar') || 0); if (n >= DAFTAR_HAD_JAM) throw ralat_('Terlalu ramai mendaftar serentak. Cuba lagi sebentar.');
     const s = helaiDaftar_(), v = s.getDataRange().getDisplayValues(), T = v[0].map(x => x.trim().toUpperCase()), i = l => T.indexOf(l);
@@ -176,7 +187,7 @@ function daftar_(b) {
     const no = v.slice(1).reduce((m, r) => Math.max(m, Number((/-(\d+)$/.exec(r[i('RUJUKAN')]) || [0, 0])[1])), 0) + 1;
     o.RUJUKAN = 'P' + DAFTAR_TAHUN + '-' + ('00' + no).slice(-Math.max(3, String(no).length));
     o.STATUS = v.slice(1).some(r => r[i('NOMBOR KAD PENGENALAN')] === o['NOMBOR KAD PENGENALAN']) ? 'SEMAK: DIHANTAR DUA KALI' : 'BARU';
-    o.KEBENARAN = 'YA'; o['ID BORANG'] = id; o['MASA HANTAR'] = Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'dd/MM/yyyy HH:mm');
+    o.TANDATANGAN = simpanTtd_(ttd, o.RUJUKAN); o['ID BORANG'] = id; o['MASA HANTAR'] = Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'dd/MM/yyyy HH:mm');
     const baris = s.getLastRow() + 1; if (baris > s.getMaxRows()) s.insertRowsAfter(s.getMaxRows(), 50);
     s.getRange(baris, 1, 1, T.length).setNumberFormat('@').setValues([T.map(l => o[l] || '')]);
     c.put('daftar', String(n + 1), 3600);
