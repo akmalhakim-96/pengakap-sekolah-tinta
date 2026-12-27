@@ -42,6 +42,10 @@ test('tanpa kod admin atau sesi, semua laluan dalaman ditolak', () => {
   A.match(o.w.post({ action: 'constructor' }).ralat, /tidak dikenali/);
   o.S.props.KOD_ADMIN = ''; A.match(o.w.post({ action: 'urusData', kod: '' }).ralat, /tidak sah/);
 });
+test('kod admin: 15 cubaan salah → ditutup 10 minit, kod betul pun menunggu; pelulus tidak terjejas', () => {
+  const o = sedia(); for (let i = 0; i < 15; i++) A.match(o.w.post({ action: 'urusData', kod: 'teka' + i }).ralat, /Kod admin tidak sah/);
+  A.match(o.admin({ action: 'urusData' }).ralat, /Terlalu banyak/); A.ok(o.data('COORDINATOR').ok); delete o.S.cache.cuba_ADMIN; A.ok(o.admin({ action: 'urusData' }).ok);
+});
 test('32 lencana permulaan; kelas tahun terkini dibaca', () => {
   const d = sistem().admin({ action: 'urusData' });
   A.equal(d.lencana.length, 32); A.deepEqual(d.lencana.filter(l => l.luar).map(l => l.nama), ['Lencana Keris Gangsa', 'Lencana Keris Perak', 'Lencana Keris Emas', 'Rambu Pengakap']); A.deepEqual(d.murid[0], ['ALI BIN REKAAN', '2 CONTOH']);
