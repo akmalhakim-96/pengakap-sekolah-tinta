@@ -12,7 +12,7 @@ const TAB = {
   ORGANISASI: { lajur: ['BAHAGIAN', 'JAWATAN', 'NAMA'], wajib: ['JAWATAN'] },
   'IBU BAPA': { lajur: ['SOALAN', 'JAWAPAN'], wajib: ['SOALAN', 'JAWAPAN'] }
 };
-const VERSI = 5;   // WAJIB dinaikkan setiap kali fail ini diubah
+const VERSI = 6;   // WAJIB dinaikkan setiap kali fail ini diubah
 const ASAS_MIN = 2;   // kod asas paling lama yang boleh menjalankan fail ini
 const HAD_TEKS = 8000, HAD_GAMBAR = 6 * 1024 * 1024;
 
@@ -146,6 +146,7 @@ function gambar_(b) {
 
 // ===== PENDAFTARAN AHLI (borang umum daftar.html) =====
 // Data peribadi murid: Sheet berasingan yang PERIBADI, bukan Sheet laman (yang umum). Tujuh lajur pertama ikut susunan "Senarai nama ahli pengakap" dalam MASTER.
+const DAFTAR_BUKA = false;   // ditutup oleh Sir 27 Dis 2026 sehingga selepas mesyuarat; tukar bersama DAFTAR_BUKA dalam assets/js/config.js
 const DAFTAR_TAHUN = '2027';
 // NOMBOR KEAHLIAN dikosongkan untuk diisi Pemimpin. PANGKAT = pangkat tahun sebelum (arahan Sir, 27 Dis 2026).
 const DAFTAR_LAJUR = ['RUJUKAN', 'NOMBOR KEAHLIAN', 'NAMA', 'KELAS', 'NOMBOR KAD PENGENALAN', 'AHLI', 'STATUS', 'KEAHLIAN', 'PANGKAT', 'TARIKH LAHIR', 'JANTINA', 'KETURUNAN', 'AGAMA', 'NAMA PENJAGA', 'TELEFON', 'EMEL', 'TANDATANGAN', 'BORANG PDF', 'MASA HANTAR', 'ID BORANG'];
@@ -278,6 +279,7 @@ function janaPdf_(id, had) {
 }
 /** Tidak memulangkan apa-apa tentang rekod sedia ada, supaya orang luar tidak boleh menyemak data murid melalui borang ini. */
 function daftar_(b) {
+  if (!DAFTAR_BUKA) throw ralat_('Pendaftaran belum dibuka. Sila cuba lagi kemudian.');
   if (b.laman) return { rujukan: 'P' + DAFTAR_TAHUN + '-000' };   // medan perangkap: diisi oleh bot sahaja
   const id = String(b.id || ''); if (!/^[a-z0-9-]{16,40}$/i.test(id)) throw ralat_('Permintaan tidak sah.');
   const o = semakDaftar_(b.data || {}), ttd = semakTtd_(b.ttd);
