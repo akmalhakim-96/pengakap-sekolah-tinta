@@ -254,8 +254,6 @@ dt{font-weight:700}dd{margin:0;color:var(--teks2)}
   .lambang{grid-template-columns:1fr}.lambang>img{width:120px}.seragam{grid-template-columns:1fr}.model img{height:300px}
   .undang>div{padding-left:0}
 }
-/* Muncul perlahan bila ditatal; pelayar lama terus memaparkannya. */
-@media(prefers-reduced-motion:no-preference){@supports(animation-timeline:view()){.kad,.hari,.hebahan li,.peringkat,.langkah li,.carta li,.medan-emas .pasukan{animation:timbul linear both;animation-timeline:view();animation-range:entry 0% cover 22%}@keyframes timbul{from{translate:0 44px}}}}
 @view-transition{navigation:auto}
 @media(prefers-reduced-motion:reduce){@view-transition{navigation:none}*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 @media print{.menu,.skaf,.lompat{display:none}}

@@ -13,9 +13,9 @@ $('#pantas').innerHTML = PANTAS.map(([k, u, n, cip]) => `<a href="${u}"${u.start
 
 // ===== Sepanduk =====
 const rel = $('#rel'), titik = $('#titik'), jeda = $('#jeda'), diam = matchMedia('(prefers-reduced-motion:reduce)');
-let kini = 0, henti = diam.matches, jam;
+let kini = 0, henti = diam.matches, jam, sendiri = 0;
 const slaid = () => [...rel.children];
-function ke(i, lembut = true) { const n = slaid().length; kini = (i + n) % n; rel.scrollTo({ left: kini * rel.clientWidth, behavior: lembut && !diam.matches ? 'smooth' : 'instant' }); tanda(); }
+function ke(i, lembut = true) { const n = slaid().length; kini = (i + n) % n; sendiri = Date.now() + 900; rel.scrollTo({ left: kini * rel.clientWidth, behavior: lembut && !diam.matches ? 'smooth' : 'instant' }); tanda(); }
 function tanda() {
   slaid().forEach((s, i) => { s.inert = i !== kini; s.classList.toggle('kini', i === kini); });
   [...titik.children].forEach((b, i) => b.setAttribute('aria-current', i === kini));
@@ -23,7 +23,9 @@ function tanda() {
 }
 function mula() { clearInterval(jam); if (!henti) jam = setInterval(() => { if (!document.hidden && !rel.matches(':hover') && !rel.contains(document.activeElement)) ke(kini + 1); }, 7000); }
 let tunggu;
-rel.addEventListener('scroll', () => { clearTimeout(tunggu); tunggu = setTimeout(() => { const i = Math.round(rel.scrollLeft / rel.clientWidth); if (i !== kini) { kini = i; tanda(); } }, 90); }, { passive: true });
+const semakSlaid = () => { const i = Math.round(rel.scrollLeft / rel.clientWidth); if (i !== kini) { kini = i; tanda(); } };
+// Semasa dileret, teks slaid baharu mula masuk sebaik separuh jalan; semasa bertukar sendiri, tunggu hingga berhenti.
+rel.addEventListener('scroll', () => { if (Date.now() > sendiri) semakSlaid(); clearTimeout(tunggu); tunggu = setTimeout(semakSlaid, 120); }, { passive: true });
 rel.addEventListener('touchstart', mula, { passive: true });
 rel.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { e.preventDefault(); ke(kini + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); ke(kini - 1); } });
 titik.onclick = e => { const b = e.target.closest('button'); if (b) { ke([...titik.children].indexOf(b)); mula(); } };
