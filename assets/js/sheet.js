@@ -7,7 +7,7 @@ export const TAB = {
   AKTIVITI: { medan: 'aktiviti', wajib: 'tajuk', lajur: [['TARIKH', 'tarikh', 't'], ['TARIKH AKHIR', 'tarikhAkhir', 't'], ['TAJUK', 'tajuk'], ['KETERANGAN', 'keterangan'], ['GAMBAR', 'gambar', 'g'], ['VIDEO YOUTUBE', 'video'], ['PAUTAN', 'pautan'], ['KOD', 'id']] },
   ORGANISASI: { medan: 'organisasi', wajib: 'jawatan', lajur: [['BAHAGIAN', 'bahagian'], ['JAWATAN', 'jawatan'], ['NAMA', 'nama']] },
   'IBU BAPA': { medan: 'ibubapa', wajib: 'soalan', lajur: [['SOALAN', 'soalan'], ['JAWAPAN', 'jawapan']] },
-  LENCANA: { medan: 'lencana', wajib: 'kod', lajur: [['KOD', 'kod'], ['PERINGKAT', 'peringkat'], ['NAMA', 'nama'], ['PENERANGAN', 'penerangan'], ['SYARAT', 'syarat'], ['PDF', 'pdf']] },
+  LENCANA: { medan: 'lencana', wajib: 'kod', lajur: [['KOD', 'kod'], ['PERINGKAT', 'peringkat'], ['NAMA', 'nama'], ['PENERANGAN', 'penerangan'], ['SYARAT', 'syarat']] },
 };
 
 export const urlTab = (id, nama) => `https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(nama)}`;

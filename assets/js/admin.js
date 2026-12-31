@@ -11,7 +11,7 @@ const BAHAGIAN = {
   HEBAHAN: { nama: 'Hebahan', satu: 'hebahan', medan: [['TAJUK', 'Tajuk'], ['KETERANGAN', 'Keterangan', 'panjang'], ['TARIKH MULA', 'Mula dipapar', 'tarikh', 'Kosong: terus dipapar.'], ['TARIKH TAMAT', 'Tamat', 'tarikh', 'Hilang sendiri selepas tarikh ini.'], ['PAUTAN', 'Pautan (jika ada)', 'url']] },
   AKTIVITI: { nama: 'Aktiviti dan gambar', satu: 'aktiviti', medan: [['TAJUK', 'Tajuk'], ['TARIKH', 'Tarikh', 'tarikh'], ['TARIKH AKHIR', 'Hingga (jika lebih sehari)', 'tarikh'], ['KETERANGAN', 'Cerita ringkas', 'panjang', 'Jangan tulis nama penuh murid.'], ['GAMBAR', 'Gambar', 'gambar'], ['VIDEO YOUTUBE', 'Video YouTube (jika ada)', 'url'], ['PAUTAN', 'Pautan lain (jika ada)', 'url']] },
   TAKWIM: { nama: 'Takwim', satu: 'program', medan: [['AKTIVITI', 'Nama program'], ['TARIKH', 'Tarikh', 'tarikh'], ['TARIKH AKHIR', 'Hingga (jika lebih sehari)', 'tarikh'], ['MASA', 'Masa'], ['UNIT', 'Unit', 'unit'], ['TEMPAT', 'Tempat'], ['CATATAN', 'Catatan', 'panjang']] },
-  LENCANA: { nama: 'Nota lencana', tanpaTambah: true, medan: [['PENERANGAN', 'Penerangan', 'panjang'], ['SYARAT', 'Syarat', 'tinggi', 'Satu baris satu syarat. Mula dengan # untuk tajuk kecil, dan - untuk pecahan.'], ['PDF', 'Pautan PDF', 'url']] },
+  LENCANA: { nama: 'Maklumat lencana', tanpaTambah: true, medan: [['PENERANGAN', 'Penerangan', 'panjang'], ['SYARAT', 'Syarat', 'tinggi', 'Satu baris satu syarat. Mula dengan # untuk tajuk kecil, dan - untuk pecahan.']] },
   ORGANISASI: { nama: 'Carta organisasi', satu: 'jawatan', medan: [['BAHAGIAN', 'Bahagian', 'bahagian'], ['JAWATAN', 'Jawatan'], ['NAMA', 'Nama', '', 'Murid: nama panggilan sahaja. Kosong: jawatan tidak dipapar.']] },
   'IBU BAPA': { nama: 'Soalan ibu bapa', satu: 'soalan', medan: [['SOALAN', 'Soalan'], ['JAWAPAN', 'Jawapan', 'panjang']] },
 };
@@ -60,7 +60,7 @@ function kecil(t, d) {
   if (t === 'HEBAHAN') return d['TARIKH TAMAT'] ? 'Tamat ' + tk(d['TARIKH TAMAT']) : 'Tiada tarikh tamat';
   if (t === 'AKTIVITI') { const n = idGambar(d.GAMBAR).length; return tk(d.TARIKH) + (n ? `, ${n} gambar` : ', tiada gambar'); }
   if (t === 'TAKWIM') return `${tk(d.TARIKH)}${d.TEMPAT ? ', ' + d.TEMPAT : ''}${d.SUMBER === 'KOKO' ? ' (takwim koko)' : ''}`;
-  if (t === 'LENCANA') return d.SYARAT || d.PDF ? d.PERINGKAT : 'Belum ada nota';
+  if (t === 'LENCANA') return d.SYARAT ? d.PERINGKAT : 'Belum ada syarat';
   if (t === 'ORGANISASI') return (d.NAMA || 'Belum diisi') + ', ' + d.BAHAGIAN;
   return d.JAWAPAN.slice(0, 70);
 }

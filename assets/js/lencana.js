@@ -1,6 +1,6 @@
 import { muat, muatInfo } from './data.js';
 import { $, dikemas } from './paparan.js';
-import { esc, huraiSyarat, urlSelamat } from './logik.js';
+import { esc, huraiSyarat } from './logik.js';
 const LALUAN = [
   { n: 1, tajuk: 'Lencana Keahlian', nota: 'Bermula di sini.', kumpulan: ['Keahlian'] },
   { n: 2, tajuk: 'Lencana Wajib', nota: 'Pilih satu.', kumpulan: ['Wajib'] },
@@ -13,7 +13,8 @@ const LALUAN = [
 ];
 const UTAMA = ['Keahlian', 'Keris Gangsa', 'Keris Perak', 'Keris Emas'];
 let D = null;
-const ada = l => !!(l.syarat || l.pdf);
+// Maklumat sahaja: buku nota dan buku log (PDF) tidak dipaut di laman (keputusan Sir).
+const ada = l => !!l.syarat;
 const butang = l => `<button class="lencana-btn${UTAMA.includes(l.peringkat) ? ' utama' : ''}${ada(l) ? '' : ' belum'}" data-k="${esc(l.kod)}"><img src="assets/img/lencana/${encodeURIComponent(l.kod)}.webp" alt="" loading="lazy" onerror="this.src='assets/img/lencana/keahlian.webp'"><b>${esc(l.nama)}</b>${ada(l) ? '' : '<span class="belum-teks">Akan datang</span>'}</button>`;
 
 function garis() {
@@ -35,11 +36,10 @@ function lukis() {
 }
 function buka(kod) {
   const l = D.lencana.find(x => x.kod === kod), h = $('#helaian'); if (!l) return;
-  const u = urlSelamat(l.pdf), s = huraiSyarat(l.syarat); let n = 0;
+  const s = huraiSyarat(l.syarat); let n = 0;
   h.innerHTML = `<button class="tutup" aria-label="Tutup">×</button><div class="helaian-atas"><img src="assets/img/lencana/${encodeURIComponent(l.kod)}.webp" alt=""><div><h2 id="hel-nama">${esc(l.nama)}</h2><p>${esc(l.peringkat)}</p></div></div>
-  <div class="helaian-isi"><p>${esc(l.penerangan)}</p>${s.length ? '' : '<p>Tanya Pemimpin jika anda mahu mula mengusahakan lencana ini sekarang.</p>'}
-  ${s.map(k => { const mula = k.tajuk ? 1 : n + 1; n += k.item.length; return `<div>${k.tajuk ? `<h3 style="margin-bottom:.6rem">${esc(k.tajuk)}</h3>` : ''}<ol start="${mula}">${k.item.map(i => `<li>${esc(i.teks)}${i.sub.length ? `<ul>${i.sub.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</li>`).join('')}</ol></div>`; }).join('')}
-  ${u ? `<div class="tindakan"><a class="butang" href="${esc(u)}" target="_blank" rel="noopener">Buka nota dan buku log (PDF)</a></div><p class="halus">Jika diminta log masuk, gunakan akaun sekolah.</p>` : ''}</div>`;
+  <div class="helaian-isi"><p>${esc(l.penerangan.replace(/Nota (lencana ini|ujian Rambu) akan datang/, 'Maklumat $1 akan datang'))}</p>${s.length ? '' : '<p>Tanya Pemimpin jika anda mahu mula mengusahakan lencana ini sekarang.</p>'}
+  ${s.map(k => { const mula = k.tajuk ? 1 : n + 1; n += k.item.length; return `<div>${k.tajuk ? `<h3 style="margin-bottom:.6rem">${esc(k.tajuk)}</h3>` : ''}<ol start="${mula}">${k.item.map(i => `<li>${esc(i.teks)}${i.sub.length ? `<ul>${i.sub.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</li>`).join('')}</ol></div>`; }).join('')}</div>`;
   h.querySelector('.tutup').onclick = () => h.close();
   h.showModal(); h.scrollTop = 0;
   history.replaceState(null, '', '#' + kod);
@@ -56,5 +56,5 @@ new ResizeObserver(() => garis()).observe($('#peta'));
 let pertama = true;
 muat(d => { D = d; if (!$('#helaian').open) lukis(); if (pertama && location.hash) buka(decodeURIComponent(location.hash.slice(1))); pertama = false; dikemas(d); });
 muatInfo().then(i => {
-  $('#muda').innerHTML = `<h2>Pengakap Muda</h2><p style="margin:.7rem 0 1.6rem;max-width:60ch">Selepas Lencana Keahlian, Pengakap Muda maju melalui tiga peringkat: Usaha, Maju dan Jaya. Nota setiap lencana akan datang.</p><ol class="senarai-nom" style="max-width:560px;margin-bottom:2rem">${i.muda.peringkat.map(([a, b]) => `<li><span><b>${a}</b><br><span class="halus">${b}</span></span></li>`).join('')}</ol><img src="assets/img/seragam/lencana-pm.webp" alt="Poster semua lencana Pengakap Muda, termasuk Lencana Usaha, Maju, Jaya dan lencana kepandaian" loading="lazy" style="border-radius:14px;width:min(100%,620px)">`;
+  $('#muda').innerHTML = `<h2>Pengakap Muda</h2><p style="margin:.7rem 0 1.6rem;max-width:60ch">Selepas Lencana Keahlian, Pengakap Muda maju melalui tiga peringkat: Usaha, Maju dan Jaya. Maklumat setiap lencana akan datang.</p><ol class="senarai-nom" style="max-width:560px;margin-bottom:2rem">${i.muda.peringkat.map(([a, b]) => `<li><span><b>${a}</b><br><span class="halus">${b}</span></span></li>`).join('')}</ol><img src="assets/img/seragam/lencana-pm.webp" alt="Poster semua lencana Pengakap Muda, termasuk Lencana Usaha, Maju, Jaya dan lencana kepandaian" loading="lazy" style="border-radius:14px;width:min(100%,620px)">`;
 });
