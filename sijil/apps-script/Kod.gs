@@ -31,7 +31,7 @@ const LENCANA_ASAL = [].concat(
   [['PKK', 'Lencana Keris Gangsa', 'LUAR'], ['PKK', 'Lencana Keris Perak', 'LUAR'], ['PKK', 'Lencana Keris Emas', 'LUAR'], ['PKK', 'Rambu Pengakap', 'LUAR']],
   ['Keahlian', 'Wajib', 'Kepandaian (Kegemaran)', 'Kepandaian (Pengetahuan)', 'Kepandaian (Perkhidmatan)', 'Kemajuan (Maju)', 'Kemajuan (Usaha)', 'Kemajuan (Jaya)'].map(n => ['PM', 'Lencana ' + n, '']));
 const HAD_JANA = 100;
-const VERSI = 5;   // WAJIB dinaikkan setiap kali fail ini diubah; naikkan PERLU_VERSI (urus.js) juga bila web memerlukan kod baharu
+const VERSI = 6;   // WAJIB dinaikkan setiap kali fail ini diubah; naikkan PERLU_VERSI (urus.js) juga bila web memerlukan kod baharu
 const ASAS_MIN = 4;   // kod asas paling lama yang boleh menjalankan fail ini (lihat bahagian 12)
 
 function prop_(k) { return String(PropertiesService.getScriptProperties().getProperty(k) || '').trim(); }
@@ -222,8 +222,8 @@ function doPost(e) {
   });
 }
 function semakAdmin_(b) {
-  const k = prop_('KOD_ADMIN');
-  if (!k || String(b.kod || '').trim() !== k) { Utilities.sleep(1500); throw ralat_('Kod admin tidak sah.'); }
+  const k = prop_('KOD_ADMIN'), gagal = hadCubaan_('ADMIN');
+  if (!k || String(b.kod || '').trim() !== k) { gagal(); throw ralat_('Kod admin tidak sah.'); }
 }
 function semakGod_(p) {
   const g = prop_('GOD_MASTER');
