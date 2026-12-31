@@ -1,6 +1,7 @@
 import { muat, muatInfo } from './data.js';
 import { $, dikemas } from './paparan.js';
 import { esc } from './logik.js';
+import { DAFTAR_BUKA } from './config.js';
 const S = 'assets/img/seragam/';
 muatInfo().then(i => {
   const seragam = kod => {
@@ -13,7 +14,7 @@ muatInfo().then(i => {
   };
   $('#pilih-seragam').onclick = e => { const b = e.target.closest('button'); if (b) seragam(b.dataset.k); };
   seragam('pkk');
-  $('#isi-borang').innerHTML = '<a class="butang" href="daftar.html">Daftar ahli 2027</a>' + i.borang.map(b => `<a class="butang kosong" href="${b.url}" target="_blank" rel="noopener">${b.nama}</a>`).join('') + `<a class="butang kosong" href="${i.semak}" target="_blank" rel="noopener">Semak keahlian</a>`;
+  $('#isi-borang').innerHTML = (DAFTAR_BUKA ? '<a class="butang" href="daftar.html">Daftar ahli 2027</a>' : '') + i.borang.map(b => `<a class="butang kosong" href="${b.url}" target="_blank" rel="noopener">${b.nama}</a>`).join('') + `<a class="butang kosong" href="${i.semak}" target="_blank" rel="noopener">Semak keahlian</a>`;
   $('#isi-undang').innerHTML = i.undang.map((u, n) => `<details class="undang"><summary><span>${n + 1}</span>${u.nama}</summary><div><p>${u.bunyi}</p><ul>${u.tafsir.map(t => `<li>${t}</li>`).join('')}</ul></div></details>`).join('');
   $('#isi-lambang').innerHTML = i.lambang.map(l => `<div class="lambang"><img src="${l.gambar}" alt="Lambang ${l.nama}" width="170" height="170" loading="lazy" style="object-fit:contain"><div><h3>${l.nama}</h3><p style="margin-top:.4rem;max-width:65ch">${l.pengenalan}</p><dl>${l.maksud.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></div></div>`).join('');
   $('#isi-visi').innerHTML = i.visi.map(v => `<div><h3>${v.nama}</h3><p class="halus">${v.penuh}</p><p style="margin-top:.9rem"><b>Visi 2023.</b> ${v.visi}</p><p style="margin-top:.9rem"><b>Misi.</b> ${v.misi}</p></div>`).join('');
@@ -22,7 +23,7 @@ muatInfo().then(i => {
 });
 muat(d => {
   const P = d.organisasi.filter(o => o.bahagian === 'Pemimpin' && o.nama);
-  $('#isi-carta').innerHTML = P.map((o, i) => `<li${i < 3 ? ' class="ketua"' : ''}><b>${esc(o.nama)}</b><span>${esc(o.jawatan)}</span></li>`).join('');
+  $('#isi-carta').innerHTML = P.map((o, i) => `<li${i < 3 ? ' class="ketua"' : ''}><i aria-hidden="true">${esc(o.nama.replace(/^(Puan|Encik|Cik|Sir|Ust|Ustaz|Ustazah|Tc)\.? /i, '').charAt(0))}</i><div><b>${esc(o.nama)}</b><span>${esc(o.jawatan)}</span></div></li>`).join('');
   // Jawatan murid hanya dipapar apabila sudah diisi.
   $('#isi-sekawan').innerHTML = ['Pengakap Kanak-Kanak', 'Pengakap Muda', 'Pengakap Remaja'].map(b => {
     const s = d.organisasi.filter(o => o.bahagian === b && o.nama);

@@ -1,6 +1,7 @@
 // Bahagian paparan yang dikongsi beberapa halaman.
 import { esc, urlSelamat, formatTarikh, namaHari, bezaHari, teksBeza, kumpulTakwim, seterusnya, hariIni } from './logik.js';
 import { gambar } from './data.js';
+import { mukaAktiviti } from './seni.js';
 export const $ = s => document.querySelector(s);
 
 export function papanSeterusnya(el, takwim, unit = '') {
@@ -21,6 +22,12 @@ export function pautanHebahan(u) {
   return a ? `<a href="${esc(a)}"${a.startsWith('https') ? ' target="_blank" rel="noopener"' : ''}>Maklumat lanjut</a>` : '';
 }
 
+export const idVideo = v => { const s = String(v || '').trim(); return (s.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/) || s.match(/^([\w-]{11})$/) || [])[1] || ''; };
+/** Muka kad: gambar pertama, atau lukisan ikut tajuk. `url` menukar ID gambar kepada alamat (pratonton admin guna gambar tempatan). */
+export function mukaKad(a, url = gambar) {
+  const g = a.gambar || [];
+  return g.length ? `<img src="${esc(url(g[0], 800))}" alt="" loading="lazy">${g.length > 1 ? `<span class="bil">${g.length} gambar</span>` : ''}` : mukaAktiviti(a.tajuk);
+}
 /** Paparan gambar skrin penuh: anak panah, leret dan Esc. */
 export function bukaGaleri(ids, i, tajuk) {
   const d = document.createElement('dialog');

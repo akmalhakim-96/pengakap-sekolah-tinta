@@ -1,0 +1,28 @@
+// Lukisan SVG yang dikongsi: ikon pautan pantas dan muka kad aktiviti tanpa gambar.
+const ikon = isi => `<svg viewBox="0 0 48 48" aria-hidden="true">${isi}</svg>`;
+export const IKON = {
+  takwim: ikon('<rect x="6" y="10" width="36" height="32" rx="6" fill="#fff"/><path d="M6 16a6 6 0 0 1 6-6h24a6 6 0 0 1 6 6v5H6z" fill="#CF2A30"/><path d="M15 6v8M33 6v8" stroke="#103B39" stroke-width="4" stroke-linecap="round"/><path d="m24 25 2.300 4.700 5.200.7-3.800 3.600.9 5.100-4.600-2.400-4.600 2.400.9-5.100-3.800-3.600 5.200-.7z" fill="#F5BF1F"/>'),
+  seragam: ikon('<path d="m17 6-11 6 4 11 5-2v21h18V21l5 2 4-11-11-6-7 5z" fill="#6EC4C5"/><path d="m17 6 7 5 7-5-3 13-4 6-4-6z" fill="#1B1F55"/><path d="m20 13 4 6 4-6" fill="none" stroke="#F5BF1F" stroke-width="2.500"/><path d="M15 38h18v4H15z" fill="#103B39"/>'),
+  lencana: ikon('<path d="m24 3 19 21-19 21L5 24z" fill="#1B1F55"/><path d="m24 9 13.500 15L24 39 10.500 24z" fill="none" stroke="#F5BF1F" stroke-width="2.500"/><path d="M24 14c5 5 5 9 2 13h-4c-3-4-3-8 2-13zM15 22c5 0 6 4 6 8-5 0-7-4-6-8zm18 0c-5 0-6 4-6 8 5 0 7-4 6-8z" fill="#F5BF1F"/>'),
+  sijil: ikon('<rect x="5" y="8" width="38" height="27" rx="4" fill="#fff"/><path d="M12 16h24M12 22h15" stroke="#6EC4C5" stroke-width="3.500" stroke-linecap="round"/><path d="m28 32-2 13 6-3 6 3-2-13z" fill="#CF2A30"/><circle cx="32" cy="29" r="7.500" fill="#F5BF1F"/><circle cx="32" cy="29" r="3.500" fill="#fff"/>'),
+  semak: ikon('<rect x="6" y="6" width="28" height="36" rx="5" fill="#fff"/><circle cx="20" cy="17" r="5" fill="#6EC4C5"/><path d="M11 30c1-6 17-6 18 0z" fill="#6EC4C5"/><circle cx="32" cy="31" r="8" fill="#D2EBE8" stroke="#103B39" stroke-width="3.500"/><path d="m38 37 6 6" stroke="#103B39" stroke-width="5" stroke-linecap="round"/>'),
+  daftar: ikon('<rect x="8" y="5" width="28" height="38" rx="5" fill="#fff"/><path d="M15 15h14M15 22h14M15 29h7" stroke="#6EC4C5" stroke-width="3.500" stroke-linecap="round"/><path d="m24 39 2-7 13-13 5 5-13 13z" fill="#F5BF1F"/><path d="m24 39 2-7 5 5z" fill="#103B39"/>'),
+};
+
+const latar = (atas, bawah, isi) => `<svg viewBox="0 0 600 340" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="600" height="340" fill="${atas}"/><path d="M0 238c120-46 210-30 320-4s190 16 280-22v128H0z" fill="${bawah}"/>${isi}</svg>`;
+const MUKA = {
+  khemah: latar('#7FCBC8', '#1C6163', '<circle cx="490" cy="78" r="34" fill="#F9E3A0"/><path d="M60 236 150 96l90 140z" fill="#36827F"/><path d="m330 84 150 190H180z" fill="#F5BF1F"/><path d="m330 84 150 190h-74z" fill="#DFA30A"/><path d="m330 132 50 142H280z" fill="#103B39"/><path d="m330 190 26 84h-52z" fill="#F9E3A0"/><path d="M300 84h60M330 60v40" stroke="#103B39" stroke-width="6" stroke-linecap="round"/>'),
+  tali: latar('#F5BF1F', '#DFA30A', '<g fill="none" stroke-linecap="round"><path d="M-20 200C120 60 230 60 300 170s170 110 330-40" stroke="#103B39" stroke-width="42"/><path d="M-20 200C120 60 230 60 300 170s170 110 330-40" stroke="#fff" stroke-width="30"/><path d="M-20 110C120 270 230 270 300 160S470 60 630 220" stroke="#103B39" stroke-width="42"/><path d="M-20 110C120 270 230 270 300 160S470 60 630 220" stroke="#CF2A30" stroke-width="30"/><path d="M268 122c18 12 26 26 40 50" stroke="#103B39" stroke-width="42"/><path d="M262 116c20 14 32 32 46 58" stroke="#fff" stroke-width="30"/></g>'),
+  buku: latar('#1B1F55', '#14173F', '<path d="M196 60h190a18 18 0 0 1 18 18v196H214a18 18 0 0 1-18-18z" fill="#CF2A30"/><path d="M196 60h30v214h-12a18 18 0 0 1-18-18z" fill="#9C1B22"/><path d="M214 256h190v18H214a9 9 0 0 1 0-18z" fill="#fff"/><rect x="254" y="96" width="122" height="54" rx="8" fill="#F9E3A0"/><path d="M270 116h90M270 132h58" stroke="#1B1F55" stroke-width="7" stroke-linecap="round"/><path d="m315 172 26 30-26 30-26-30z" fill="#F5BF1F"/><path d="m430 250 74-154 24 12-74 154-28 18z" fill="#F5BF1F"/><path d="m430 250 24 12-28 18z" fill="#fff"/>'),
+  bendera: latar('#D2EBE8', '#36827F', '<path d="M196 300V46" stroke="#103B39" stroke-width="12" stroke-linecap="round"/><path d="M202 58c80-34 120 30 230-6v124c-110 36-150-28-230 6z" fill="#1B1F55"/><path d="m308 78 34 40-34 40-34-40z" fill="#F5BF1F"/><path d="m308 94 20 24-20 24-20-24z" fill="#1B1F55"/><circle cx="196" cy="42" r="12" fill="#F5BF1F"/>'),
+  pingat: latar('#CF2A30', '#9C1B22', '<path d="m222 20 56 128h44L266 20z" fill="#fff"/><path d="m378 20-56 128h-44L334 20z" fill="#F9E3A0"/><circle cx="300" cy="206" r="76" fill="#F5BF1F"/><circle cx="300" cy="206" r="57" fill="#DFA30A"/><path d="m300 162 13 28 31 4-22 21 5 31-27-15-27 15 5-31-22-21 31-4z" fill="#fff"/>'),
+  kompas: latar('#36827F', '#1C5652', '<circle cx="300" cy="170" r="112" fill="#103B39"/><circle cx="300" cy="170" r="94" fill="#fff"/><path d="M300 88v18M300 234v18M218 170h18M364 170h18" stroke="#103B39" stroke-width="8" stroke-linecap="round"/><path d="m346 112-26 78-40-40z" fill="#CF2A30"/><path d="m254 228 26-78 40 40z" fill="#1B1F55"/><circle cx="300" cy="170" r="9" fill="#F5BF1F"/>'),
+};
+const lencana = k => `<span class="muka-lencana"><img src="assets/img/lencana/${k}.webp" alt="" loading="lazy"></span>`;
+const PADAN = [
+  [/basikal/i, () => lencana('basikal')], [/gangsa/i, () => lencana('gangsa')], [/perak/i, () => lencana('perak')], [/emas/i, () => lencana('emas')],
+  [/buku|nota/i, () => MUKA.buku], [/ikat|simpul|tali/i, () => MUKA.tali], [/\bkem\b|khemah/i, () => MUKA.khemah],
+  [/bendera|merdeka|istiadat|agung|logo/i, () => MUKA.bendera], [/run|tanding|juara|korobori|international/i, () => MUKA.pingat], [/lencana/i, () => lencana('keahlian')],
+];
+/** Muka kad untuk aktiviti yang belum ada gambar, dipilih ikut tajuk. */
+export const mukaAktiviti = tajuk => (PADAN.find(([p]) => p.test(tajuk)) || [0, () => MUKA.kompas])[1](tajuk);

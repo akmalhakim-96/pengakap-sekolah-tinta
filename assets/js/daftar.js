@@ -1,10 +1,11 @@
-import { ADMIN_URL } from './config.js';
+import { ADMIN_URL, DAFTAR_BUKA } from './config.js';
 import { bacaKp, esc, formatTarikh, hariIni } from './logik.js';
 
 const f = document.querySelector('#borang'), $ = s => f.querySelector(s), m = n => f.elements[n];
 const idBaharu = () => [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, '0')).join('');
 let id = idBaharu();   // kekal sehingga berjaya, supaya hantar semula tidak menjadi dua rekod
 m('TARIKH LAHIR').max = hariIni();
+if (DAFTAR_BUKA) { f.hidden = false; document.querySelector('#pengenalan').textContent = 'Diisi oleh ibu bapa atau penjaga. Satu borang untuk seorang anak. Sediakan kad pengenalan atau MyKid anak.'; }
 
 m('NOMBOR KAD PENGENALAN').addEventListener('input', e => {
   const k = bacaKp(e.target.value); if (!k) return;

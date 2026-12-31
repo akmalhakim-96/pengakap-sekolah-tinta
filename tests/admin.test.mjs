@@ -42,3 +42,16 @@ test('kemas kini terus melalui GET: pasang versi baharu, sekali seminit, tanpa m
   assert.equal(dapat('senarai').senarai, undefined); assert.equal(dapat().versi, v);
   assert.match(dapat('kemasKini').mesej, /dikemas kini/); assert.equal(dapat().versi, v + 1); assert.match(dapat('kemasKini').ralat, /seminit/);
 });
+test('tukar kod: Sir pilih sendiri; God Master wajib selepas ditetapkan dan cubaannya dihad', () => {
+  const g = baru(), t = (kod, b) => g.post({ action: 'tukarKod', kod, ...b });
+  assert.match(t('SALAH', { kodBaru: 'contoh-kod1', godBaru: 'Contoh-God1' }).ralat, /Kod admin tidak sah/);
+  assert.match(t('BETUL', { kodBaru: 'contoh-kod1' }).ralat, /God Master/); assert.match(t('BETUL', { kodBaru: 'pendek', godBaru: 'Contoh-God1' }).ralat, /8 aksara/);
+  assert.match(t('BETUL', { kodBaru: 'contoh-god1', godBaru: 'Contoh-God1' }).ralat, /berlainan/); assert.equal(g.prop.KOD_ADMIN, 'BETUL');
+  assert.equal(t('BETUL', { kodBaru: 'contoh-kod1', godBaru: 'Contoh-God1' }).ok, true);
+  assert.equal(g.post({ action: 'masuk', kod: 'BETUL' }).ok, false); assert.equal(g.post({ action: 'masuk', kod: 'contoh-kod1' }).god, true); assert.equal(g.post({ action: 'masuk', kod: 'CONTOH-KOD1' }).ok, true);
+  assert.ok(g.emel.length === 1 && !/contoh/i.test(g.emel[0].body));
+  assert.match(t('contoh-kod1', { god: 'contoh-god1', kodBaru: 'contoh-kod2' }).ralat, /salah/); assert.equal(t('contoh-kod1', { god: 'Contoh-God1', kodBaru: 'contoh-kod2' }).ok, true);
+  assert.equal(t('', { god: 'Contoh-God1', kodBaru: 'contoh-kod4' }).ok, true, 'God Master sahaja'); assert.equal(g.post({ action: 'masuk', kod: 'contoh-kod2' }).ok, false); assert.equal(g.post({ action: 'senarai', tab: 'HEBAHAN', kod: 'Contoh-God1' }).ok, false);
+  for (let i = 0; i < 4; i++) t('contoh-kod2', { god: 'x', kodBaru: 'contoh-kod3' });
+  assert.match(t('contoh-kod2', { god: 'Contoh-God1', kodBaru: 'contoh-kod3' }).ralat, /Terlalu banyak/);
+});
