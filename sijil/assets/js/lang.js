@@ -17,6 +17,7 @@
     'Tutup': 'Close', 'Batal': 'Cancel', 'Semua': 'All', 'Nama': 'Name', 'Kelas': 'Class', 'Tarikh': 'Date', 'Lencana': 'Badge', 'Status': 'Status', 'No. sijil': 'Certificate no.', 'Masuk': 'Log in', 'Log keluar': 'Log out',
     'Memuatkan…': 'Loading…', 'Sebentar…': 'One moment…', 'Menyimpan…': 'Saving…', 'Muat semula': 'Refresh', 'Password': 'Password', 'Lihat': 'View', 'Padam': 'Clear', 'Buang': 'Remove', 'Tukar': 'Change',
     // Ibu bapa
+    'Lencana yang boleh diperoleh': 'Badges your child can earn', 'Lihat semua lencana': 'See all badges',
     'Cari sijil lencana anak anda': 'Find your child’s badge certificates', 'Taip nama anak. Sijil keluar di sini sebaik sahaja diluluskan sekolah.': 'Type your child’s name. Certificates appear here as soon as the school approves them.',
     'Nama anak': 'Child’s name', 'cth. Aisyah binti Ahmad': 'e.g. Aisyah binti Ahmad', 'Cari': 'Search', 'Mencari…': 'Searching…', 'Muat turun PDF': 'Download PDF', 'Menyediakan PDF…': 'Preparing PDF…', 'Lihat sijil': 'View certificate',
     'PDF sedang disediakan': 'PDF is being prepared', 'Tiada sijil siap untuk nama ini.': 'No certificates ready for this name.', 'Semak ejaan nama. Sijil yang masih menunggu kelulusan belum dipaparkan.': 'Check the spelling. Certificates still awaiting approval are not shown yet.',

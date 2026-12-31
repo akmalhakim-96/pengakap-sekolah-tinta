@@ -34,6 +34,7 @@ Semua dalam Sheet, Drive peribadi atau Script Properties. Data contoh mesti reka
 - Kaedah kemas kini sama seperti Hari Sukan (kod asas + KOD_ISI* dalam Script Properties). Apps Script API TIDAK boleh digunakan (projek Cloud lalai), jangan cuba lagi. Skop, trigger, menu atau pintu masuk baharu → ASAS_MIN = VERSI dan Sir kena tampal semula: elakkan. Pintu masuk baharu mesti ada dalam PINTU dan bermula dengan baris pintu_.
 
 ## Struktur
+- Rupa `index.html` & `sah.html` ikut laman utama (Sir, 31 Dis 2026): `assets/css/ibu.css`, memakai fon dan gambar lencana dari `../assets`. `/urus` & `/lulus` kekal formal (gaya.css sahaja).
 - `index.html` ibu bapa · `urus.html` Sir · `lulus.html` pelulus · `sah.html` QR.
 - `apps-script/Kod.gs` pelayan. Tanpa `API_URL` (config.js) laman guna mod contoh: Kod.gs sebenar atas `gas-tiruan.js`.
 - Teks dalam kod ditulis dalam BM; tambah terjemahan dalam `lang.js` (dan `lang-ar.js` untuk `index.html` dan `sah.html`).

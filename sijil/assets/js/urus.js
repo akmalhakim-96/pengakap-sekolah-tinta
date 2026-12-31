@@ -42,9 +42,17 @@
     return !x.masalah || (x.calon ? H.murid[k] != null : true) && (/kad pengenalan/i.test(x.masalah) || x.calon ? !!(x.ic && !/12 digit/.test(x.masalah)) || icSah(H.ic[k] || '') : false);
   }
   function muatSheet() {
-    return post({ action: 'sheetData' }).then(terimaSheet).catch(function (e) { if (tab === 'sheet') salah(e); });
+    return post({ action: 'sheetData' }).then(function (r) { terimaSheet(r); }).catch(function (e) { if (tab === 'sheet') salah(e); });
   }
-  function terimaSheet(r) { H.baris = r.baris; H.awam = r.awam; H.pilih = {}; H.murid = {}; H.ic = {}; if (tab === 'sheet') render(); }
+  /** Senarai baharu daripada Sheet. Pilihan dan isian yang sedang dibuat dikekalkan, kecuali selepas dihantar. */
+  function terimaSheet(r, kosongkan) {
+    var calon = function (k) { var x = (H.baris || []).filter(function (y) { return kunciSheet(y) === k; })[0], c = x && x.calon && x.calon[H.murid[k]]; return c && c.nama + '|' + c.kelas; }, lama = {};
+    Object.keys(H.murid).forEach(function (k) { lama[k] = calon(k); });
+    H.baris = r.baris; H.awam = r.awam; H.murid = {}; if (kosongkan) { H.pilih = {}; H.ic = {}; }
+    else r.baris.forEach(function (x) { var k = kunciSheet(x); (x.calon || []).forEach(function (c, j) { if (lama[k] && lama[k] === c.nama + '|' + c.kelas) H.murid[k] = j; }); });
+    if (tab !== 'sheet') return;
+    var f = document.activeElement, i = f && f.getAttribute('data-s-ic'); render(); if (i != null && (f = $('[data-s-ic="' + i + '"]'))) f.focus();
+  }
   function pilihanSheet() { return (H.baris || []).filter(function (x) { return H.pilih[kunciSheet(x)] && bolehHantar(x); }); }
   function viewSheet() {
     var buka = '<p><a class="btn btn-teks" target="_blank" rel="noopener" href="' + esc(D.sheet) + '">Buka Google Sheet</a></p>';
@@ -72,7 +80,7 @@
   function hantarSheet() {
     var l = pilihanSheet().slice(0, 100); if (!l.length) return; sibuk = 'sheet'; kemasSheet();
     post({ action: 'sheetHantar', pilih: l.map(function (x) { var k = kunciSheet(x), c = x.calon && x.calon[H.murid[k]]; return { tab: x.tab, r: x.r, no: x.no, nama: x.nama, murid: c || null, ic: H.ic[k] || '' }; }) }).then(function (r) {
-      sibuk = ''; mesej = A.notis(r.bil ? 'baik' : 'salah', r.mesej); H.tapis = ''; terimaSheet(r); window.scrollTo(0, 0);
+      sibuk = ''; mesej = A.notis(r.bil ? 'baik' : 'salah', r.mesej); H.tapis = ''; terimaSheet(r, true); window.scrollTo(0, 0);
       return post({ action: 'urusData' }).then(function (d) { D = d; });
     }).catch(salah);
   }

@@ -1,4 +1,4 @@
-/* Sijil Pengakap: hijau hutan & emas skarf. Kepala bertindih segi tiga skarf (.sepanduk::after). */
+/* Sijil Pengakap: hijau hutan & emas skarf. Halaman ibu bapa: ibu.css menindih fail ini. */
 @font-face { font-family: Archivo; src: url(../fonts/archivo-latin-wght-normal.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: 'Barlow Condensed'; src: url(../fonts/barlow-condensed-latin-600-normal.woff2) format('woff2'); font-weight: 600; font-display: swap; }
 @font-face { font-family: Cairo; src: url(../fonts/cairo-arabic-wght-normal.woff2) format('woff2'); font-weight: 200 1000; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
@@ -54,10 +54,6 @@ input[type=checkbox] { width: 22px; height: 22px; flex: none; margin: 0; accent-
 .cip [aria-pressed=true] { border-color: var(--hutan); background: var(--hutan); color: #fff; } .cip [aria-pressed=true] b { color: #CFE3D6; } .cip .cip-tiada { border-style: dashed; color: var(--redup); }
 
 /* Ibu bapa */
-.sepanduk { position: relative; padding: 40px 16px 84px; background: var(--hutan); color: #fff; text-align: center; }
-.sepanduk::after { content: ''; position: absolute; inset: auto 0 -1px; height: 48px; background: linear-gradient(to top right, #fff 49.6%, transparent 50%) 0 0 / 50% 100% no-repeat, linear-gradient(to top left, #fff 49.6%, transparent 50%) 100% 0 / 50% 100% no-repeat; }
-.sepanduk::before { content: ''; position: absolute; inset: auto 0 0; height: 60px; background: linear-gradient(to top right, var(--emas) 49.6%, transparent 50%) 0 0 / 50% 100% no-repeat, linear-gradient(to top left, var(--emas) 49.6%, transparent 50%) 100% 0 / 50% 100% no-repeat; }
-.sepanduk h1 { font-size: clamp(32px, 8vw, 46px); } .sepanduk p { max-width: 46ch; margin: 12px auto 22px; color: #D5E6DB; }
 .carian { position: relative; z-index: 1; display: flex; gap: 8px; width: min(560px, 100%); margin: 0 auto; } .carian input { flex: 1; min-width: 0; min-height: 52px; margin: 0; border-color: transparent; } .carian .btn { min-height: 52px; }
 .murid { max-width: 720px; margin: 0 auto 32px; } .murid header p { color: var(--redup); }
 .sijil-murid, .baris { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--garis); }
