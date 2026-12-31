@@ -23,7 +23,7 @@ muatInfo().then(i => {
 });
 muat(d => {
   const P = d.organisasi.filter(o => o.bahagian === 'Pemimpin' && o.nama);
-  $('#isi-carta').innerHTML = P.map((o, i) => `<li${i < 3 ? ' class="ketua"' : ''}><b>${esc(o.nama)}</b><span>${esc(o.jawatan)}</span></li>`).join('');
+  $('#isi-carta').innerHTML = P.map((o, i) => `<li${i < 3 ? ' class="ketua"' : ''}><i aria-hidden="true">${esc(o.nama.replace(/^(Puan|Encik|Cik|Sir|Ust|Ustaz|Ustazah|Tc)\.? /i, '').charAt(0))}</i><div><b>${esc(o.nama)}</b><span>${esc(o.jawatan)}</span></div></li>`).join('');
   // Jawatan murid hanya dipapar apabila sudah diisi.
   $('#isi-sekawan').innerHTML = ['Pengakap Kanak-Kanak', 'Pengakap Muda', 'Pengakap Remaja'].map(b => {
     const s = d.organisasi.filter(o => o.bahagian === b && o.nama);

@@ -13,6 +13,8 @@ Gambar aktiviti dalam Drive sahaja.
   Salin ke tab TAKWIM Sheet laman apabila takwim koko berubah (tidak automatik). Jangan padam baris program khas yang ditambah guru.
 - Lencana tanpa SYARAT dan PDF dipapar "Akan datang". Jawatan murid dalam carta dipapar hanya jika NAMA diisi.
 - Reka bentuk: warna seragam (Emerald Sea, Aspen Green), biru tua, emas; jalur corak skaf; papan tanda laluan; peta laluan lencana.
+- Rupa hidup untuk ibu bapa (permintaan Sir, 31 Dis 2026): banner bergerak di laman depan (assets/js/utama.js), hebahan aktif dalam Sheet jadi banner sendiri; kepala berwarna `.pentas` setiap halaman; ilustrasi dalam assets/js/seni.js. Hormati "kurangkan gerakan".
+- Gerakan (Sir, 31 Dis 2026: animasi, tulisan dan kesan lembut di semua halaman): assets/js/gerak.js + assets/css/gerak.css. Hanya transform/translate/opacity (kekal 60 fps); kandungan mesti tetap terpapar tanpa skrip ini.
 - Tarikh dalam Sheet disimpan sebagai teks hari/bulan/tahun.
 - Halaman ditulis terus dalam HTML (tiada langkah binaan). Kepala/kaki: assets/js/kerangka.js. Logik + ujian: assets/js/logik.js, `npm test`.
 

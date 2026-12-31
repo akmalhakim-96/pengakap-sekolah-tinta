@@ -2,6 +2,7 @@ import { ADMIN_URL } from './config.js';
 import { gambar } from './data.js';
 import { esc, formatTarikh, hariIni } from './logik.js';
 import { tarikhIso, idGambar } from './sheet.js';
+import { mukaKad } from './paparan.js';
 
 const $ = s => document.querySelector(s), isi = $('#isi');
 const UNIT = ['', 'Pengakap Kanak-Kanak', 'Pengakap Muda', 'Pengakap Remaja'];
@@ -106,7 +107,7 @@ function borang(t, r) {
     lukis();
     $('#foto').onclick = e => { const x = e.target.closest('[data-x]'); if (x) { foto.splice(+x.dataset.x, 1); lukis(); } };
     $('#foto').onchange = async e => { for (const g of [...e.target.files]) { try { foto.push({ url: await kecilkan(g) }); } catch (x) { mesej(x.message, true); } } lukis(); };
-    $('#tonton').onclick = () => { const o = ambil(), g = foto.map(x => x.url || gambar(x.id, 600)); $('#pra').innerHTML = `<h2>Beginilah ibu bapa akan nampak</h2><div class="ad-pratonton"><article class="catatan"><time>${formatTarikh(tarikhIso(o.TARIKH), tarikhIso(o['TARIKH AKHIR']))}</time><h3>${esc(o.TAJUK)}</h3><p>${esc(o.KETERANGAN)}</p>${g.length ? `<div class="foto-grid">${g.slice(0, 6).map(u => `<button type="button"><img src="${u}" alt=""></button>`).join('')}</div>` : ''}</article></div>`; $('#pra').scrollIntoView({ behavior: 'smooth' }); };
+    $('#tonton').onclick = () => { const o = ambil(), g = foto.map(x => x.url || gambar(x.id, 600)); $('#pra').innerHTML = `<h2>Beginilah ibu bapa akan nampak</h2><div class="ad-pratonton"><article class="kad"><div class="muka">${mukaKad({ tajuk: o.TAJUK, gambar: g }, u => u)}</div><div class="kad-isi"><time>${formatTarikh(tarikhIso(o.TARIKH), tarikhIso(o['TARIKH AKHIR']))}</time><h3>${esc(o.TAJUK)}</h3><p>${esc(o.KETERANGAN)}</p></div></article></div>`; $('#pra').scrollIntoView({ behavior: 'smooth' }); };
   }
   if ($('#draf')) $('#draf').onclick = () => { localStorage.setItem(K, JSON.stringify(ambil())); mesej(foto.length ? 'Teks draf disimpan. Gambar perlu dipilih semula.' : 'Draf disimpan.'); };
   if ($('#padam')) $('#padam').onclick = e => { if (confirm(`Padam "${nama(t, r.data)}" dari laman?`)) kerja(e.target, 'Memadam…', async () => { await api('padam', { tab: t, baris: r.baris, cap: r.cap }); mesej('Sudah dipadam.'); info.bilangan[t]--; senarai(t); }); };
