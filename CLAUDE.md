@@ -11,7 +11,7 @@ Gambar aktiviti dalam Drive sahaja.
   TIADA Apps Script. Sheet itu dikongsi lihat sahaja kepada umum. `data/kandungan.json` = kandungan asal dan sandaran.
 - TAKWIM: rujukan tetap ialah Sheet "TAKWIM PERJUMPAAN KOKO" (arahan Sir Akmal). Hanya unit PENGAKAP; semua tab bulan.
   Salin ke tab TAKWIM Sheet laman apabila takwim koko berubah (tidak automatik). Jangan padam baris program khas yang ditambah guru.
-- Lencana tanpa SYARAT dan PDF dipapar "Akan datang". Jawatan murid dalam carta dipapar hanya jika NAMA diisi.
+- Lencana: maklumat dan syarat sahaja (Sir, 31 Dis 2026). JANGAN paut buku nota/buku log PDF di laman; Sir sudah menutup fail itu. Lencana tanpa SYARAT dipapar "Akan datang". Jawatan murid dalam carta dipapar hanya jika NAMA diisi.
 - Reka bentuk: warna seragam (Emerald Sea, Aspen Green), biru tua, emas; jalur corak skaf; papan tanda laluan; peta laluan lencana.
 - Rupa hidup untuk ibu bapa (permintaan Sir, 31 Dis 2026): banner bergerak di laman depan (assets/js/utama.js), hebahan aktif dalam Sheet jadi banner sendiri; kepala berwarna `.pentas` setiap halaman; ilustrasi dalam assets/js/seni.js. Hormati "kurangkan gerakan".
 - Gerakan (Sir, 31 Dis 2026: animasi, tulisan dan kesan lembut di semua halaman): assets/js/gerak.js + assets/css/gerak.css. Hanya transform/translate/opacity (kekal 60 fps); kandungan mesti tetap terpapar tanpa skrip ini.

@@ -44,7 +44,7 @@ function sepanduk(d, H, semua) {
   if (foto) S.push(slaidHtml('s-foto', esc(foto.tajuk), esc(ringkas(foto.keterangan, 130)), `<a class="butang" href="aktiviti.html#${encodeURIComponent(foto.id)}">Lihat gambar</a>`, `<div class="bingkai"><img src="${gambar(foto.gambar[0], 1200)}" alt=""></div>`));
   S.push(DAFTAR_BUKA ? slaidHtml('s-daftar', 'Pendaftaran ahli 2027 sudah dibuka', 'Ibu bapa boleh mendaftarkan anak terus dari telefon.', '<a class="butang gelap" href="daftar.html">Daftar sekarang</a>', SERAGAM)
     : slaidHtml('s-daftar', 'Pendaftaran ahli 2027 belum dibuka', 'Tarikhnya akan dimaklumkan di laman ini. Sementara itu, lihat pakaian seragam yang perlu disediakan.', '<a class="butang gelap" href="info.html#seragam">Lihat pakaian seragam</a>', SERAGAM));
-  S.push(slaidHtml('s-lencana', 'Kumpul lencana hingga Keris Emas', 'Setiap lencana ada syarat dan notanya. Lihat apa yang anak boleh usahakan dahulu.', '<a class="butang" href="lencana.html">Lihat laluan lencana</a>', LENCANA));
+  S.push(slaidHtml('s-lencana', 'Kumpul lencana hingga Keris Emas', 'Setiap lencana ada syaratnya sendiri. Lihat apa yang anak boleh usahakan dahulu.', '<a class="butang" href="lencana.html">Lihat laluan lencana</a>', LENCANA));
   const html = S.join(''); if (html === lukisan) return; lukisan = html;
   while (rel.children.length > 1) rel.lastElementChild.remove();
   rel.insertAdjacentHTML('beforeend', html);
